@@ -1,4 +1,5 @@
 import DebugPivot from "@/components/DebugPivot/DebugPivot";
+import ShadowCatcher from "@/components/ShadowCatcher/ShadowCatcher";
 
 const WIDTH = 80;
 const HEIGHT = 40;
@@ -9,8 +10,9 @@ export default function Background() {
     <DebugPivot id="background">
       <mesh position-y={HEIGHT / 2}>
         <planeGeometry args={[WIDTH, HEIGHT]} />
-        <meshBasicMaterial color="#e8c98f" />
+        <meshLambertMaterial color="#e8c98f" />
       </mesh>
+      <ShadowCatcher width={WIDTH} height={HEIGHT} position={[0, HEIGHT / 2, 0.01]} />
     </DebugPivot>
   );
 }

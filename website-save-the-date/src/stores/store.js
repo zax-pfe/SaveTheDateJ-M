@@ -15,6 +15,10 @@ export const useDebugStore = create(() => ({
   debug: false,
 }));
 
+// Gate opening, 0 (closed) → 1 (open). Tweened by GSAP and read every frame by the Portal,
+// so it is a plain object: no React re-render per animation frame.
+export const portalOpening = { progress: 0 };
+
 export function listenDebugMode() {
   const update = () =>
     useDebugStore.setState({ debug: window.location.hash === "#debug" });
