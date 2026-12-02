@@ -53,8 +53,8 @@ export default function Opening() {
   const controls = useControls("opening", {
     duration: { value: 2.5, min: 0.5, max: 10, step: 0.1, label: "duration (s)" },
     // Offset of the Bezier control point: sideways (+ = right) and up (+ = higher).
-    side: { value: 1, min: -5, max: 5, step: 0.05, label: "curve side" },
-    up: { value: 0.4, min: -3, max: 3, step: 0.05, label: "curve up" },
+    side: { value: 0.4, min: -5, max: 5, step: 0.05, label: "curve side" },
+    up: { value: 0.3, min: -3, max: 3, step: 0.05, label: "curve up" },
     // Where the bend is along the way: lower = curves early, then a straight approach to the gate.
     peak: { value: 0.4, min: 0, max: 1, step: 0.01, label: "curve peak" },
     play: button((getControl) =>

@@ -10,8 +10,7 @@ const ebGaramond = EB_Garamond({
 
 export const metadata = {
   title: "Save the Date",
-  // Empty icon until a real favicon is added, avoids a /favicon.ico 404.
-  icons: { icon: "data:," },
+  icons: { icon: "/icon/icon.png" },
 };
 
 export const viewport = {
