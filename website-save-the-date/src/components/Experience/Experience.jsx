@@ -12,6 +12,15 @@ import Castle from "@/components/Scene/Castle/Castle";
 import Mailbox from "@/components/Scene/Mailbox/Mailbox";
 import Mirror from "@/components/Scene/Mirror/Mirror";
 import MarieJean from "@/components/Scene/MarieJean/MarieJean";
+import GrassTuft from "@/components/Scene/GrassTuft/GrassTuft";
+import Outline from "@/components/Outline/Outline";
+
+// To add a tuft: add an entry here (variant 1, 2 or 3), it appears at the origin, then move it with its gizmo.
+const GRASS_TUFTS = [
+  { id: "grass-1", variant: 1 },
+  { id: "grass-2", variant: 2 },
+  { id: "grass-3", variant: 3 },
+];
 
 // Positions live in src/data/scene.json (edited with the gizmos in #debug mode).
 export default function Experience() {
@@ -46,6 +55,7 @@ export default function Experience() {
       <color attach="background" args={["#efe3c8"]} />
 
       <Light />
+      <Outline />
 
       <Background />
       <Ground />
@@ -53,6 +63,9 @@ export default function Experience() {
       <Mailbox />
       <Mirror />
       <MarieJean />
+      {GRASS_TUFTS.map(({ id, variant }) => (
+        <GrassTuft key={id} id={id} variant={variant} />
+      ))}
 
       <Cloud id="cloud-back" />
       <Cloud id="cloud-mid" />

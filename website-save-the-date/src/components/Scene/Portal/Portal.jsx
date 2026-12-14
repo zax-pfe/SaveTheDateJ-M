@@ -2,27 +2,33 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import { useControls } from "leva";
-import { DoubleSide, MathUtils, PlaneGeometry } from "three";
+import { DoubleSide, MathUtils } from "three";
 import DebugPivot from "@/components/DebugPivot/DebugPivot";
+import { addOutline, createOutlinedPlane } from "@/components/Outline/Outline";
 import { portalOpening } from "@/stores/store";
 
 const HEIGHT = 2;
 
-// A plane showing only the [u0, u1] horizontal slice of its texture.
-function createSlice(width, height, u0, u1) {
-  const geometry = new PlaneGeometry(width, height);
-  const uv = geometry.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setX(i, MathUtils.lerp(u0, u1, uv.getX(i)));
-  return geometry;
-}
-
+// Each slice shows the [u0, u1] horizontal part of its texture (see createOutlinedPlane).
 function Slice({ texture, width, u0, u1, ...props }) {
-  const geometry = useMemo(() => createSlice(width, HEIGHT, u0, u1), [width, u0, u1]);
+  const geometry = useMemo(() => createOutlinedPlane(width, HEIGHT, u0, u1), [width, u0, u1]);
   useEffect(() => () => geometry.dispose(), [geometry]);
+
+  // The outline needs the world size of the whole image, not of the slice.
+  const textureWidth = width / (u1 - u0);
+  const outline = (shader) => addOutline(shader, textureWidth, HEIGHT);
 
   return (
     <mesh geometry={geometry} position-y={HEIGHT / 2} castShadow {...props}>
-      <meshLambertMaterial map={texture} transparent alphaTest={0.1} side={DoubleSide} />
+      <meshLambertMaterial
+        key={textureWidth}
+        map={texture}
+        transparent
+        alphaTest={0.1}
+        side={DoubleSide}
+        onBeforeCompile={outline}
+      />
+      <meshDepthMaterial key={`depth-${textureWidth}`} attach="customDepthMaterial" onBeforeCompile={outline} />
     </mesh>
   );
 }
