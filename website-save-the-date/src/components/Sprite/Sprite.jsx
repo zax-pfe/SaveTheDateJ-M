@@ -10,6 +10,8 @@ import { PORTAL_STENCIL } from "@/data/portal";
 // outline: false for an image that already has its own outline (no shader outline).
 // portal: drawn only through the mirror's glass (see src/data/portal.js).
 // children: rendered in the same pivot, so they move with the image.
+// innerRef: a group inside the pivot holding the image and its children, to animate them
+// (rotation around the image's bottom center) without touching the saved transform.
 export default function Sprite({
   id,
   url,
@@ -19,6 +21,7 @@ export default function Sprite({
   outline = true,
   portal = false,
   children,
+  innerRef,
 }) {
   const texture = useTexture(url);
   const width = height * (texture.image.width / texture.image.height);
@@ -34,25 +37,27 @@ export default function Sprite({
 
   return (
     <DebugPivot id={id}>
-      <mesh geometry={geometry} position-y={height / 2} castShadow={castShadow} receiveShadow={receiveShadow}>
-        {/* alphaTest: transparent pixels write no depth and cast no shadow. Keyed by size: the outline reads it at compile. */}
-        <meshLambertMaterial
-          key={`${width}-${height}-${outline}`}
-          map={texture}
-          transparent
-          alphaTest={0.1}
-          side={DoubleSide}
-          onBeforeCompile={addShaderOutline}
-          {...stencil}
-        />
-        {/* Shadow with the same outlined shape. */}
-        <meshDepthMaterial
-          key={`depth-${width}-${height}-${outline}`}
-          attach="customDepthMaterial"
-          onBeforeCompile={addShaderOutline}
-        />
-      </mesh>
-      {children}
+      <group ref={innerRef}>
+        <mesh geometry={geometry} position-y={height / 2} castShadow={castShadow} receiveShadow={receiveShadow}>
+          {/* alphaTest: transparent pixels write no depth and cast no shadow. Keyed by size: the outline reads it at compile. */}
+          <meshLambertMaterial
+            key={`${width}-${height}-${outline}`}
+            map={texture}
+            transparent
+            alphaTest={0.1}
+            side={DoubleSide}
+            onBeforeCompile={addShaderOutline}
+            {...stencil}
+          />
+          {/* Shadow with the same outlined shape. */}
+          <meshDepthMaterial
+            key={`depth-${width}-${height}-${outline}`}
+            attach="customDepthMaterial"
+            onBeforeCompile={addShaderOutline}
+          />
+        </mesh>
+        {children}
+      </group>
     </DebugPivot>
   );
 }

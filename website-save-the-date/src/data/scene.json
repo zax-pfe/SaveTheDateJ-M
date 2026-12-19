@@ -1,7 +1,7 @@
 {
   "mirror": {"position":[0,0.36,-0.5],"rotation":[0,0,0],"scale":[1.27,1.27,1.27]},
   "marieJean": {"position":[-0.627,0.456,0.6],"rotation":[0,0,0],"scale":[1.75,1.75,1.75]},
-  "mailbox": {"position":[0.572,0.655,0.9],"rotation":[0,0,0],"scale":[1.93,1.93,1.93]},
+  "mailbox": {"position":[0.572,0.723,0.9],"rotation":[0,0,0],"scale":[1.93,1.93,1.93]},
   "portal-background": {"position":[0,-3.124,-13.5],"rotation":[0,0,0],"scale":[1.25,1.25,1.25]},
   "portal-ground": {"position":[0,0.6,-0.55],"rotation":[0,0,0],"scale":[0.69,0.69,0.69]},
   "castle": {"position":[-0.63,0.589,-6],"rotation":[0,0,0],"scale":[1.44,1.44,1.44]}
