@@ -97,7 +97,7 @@ export function addOutline(shader, textureWidth, textureHeight) {
 // Leva controls of the outline. Mounted once (in Experience).
 export default function Outline() {
   const { width, color } = useControls("outline", {
-    width: { value: 0.03, min: 0, max: OUTLINE_PADDING, step: 0.001 },
+    width: { value: 0.01, min: 0, max: OUTLINE_PADDING, step: 0.001 },
     color: "#ffffff",
   });
 

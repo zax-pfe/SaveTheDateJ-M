@@ -1,0 +1,72 @@
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fdfbf2;
+  color: #3b3730;
+  text-align: center;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 400;
+  line-height: 1;
+}
+
+// Hides the line outside of its box. The padding keeps the italic overhang, the accent (Â)
+// and the descenders visible; the negative margin keeps the layout as without it.
+.mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.15em 0.3em 0.2em;
+  margin: -0.15em -0.3em -0.2em;
+}
+
+.kicker,
+.venue,
+.date {
+  display: block;
+}
+
+// Small spaced capitals. Letter-spacing adds a space after the last letter:
+// the negative margin keeps the lines centered.
+.kicker {
+  font-size: clamp(0.8rem, 3.4vw, 1rem);
+  letter-spacing: 0.38em;
+  margin-right: -0.38em;
+  text-transform: uppercase;
+}
+
+// "Château de", set apart from "Save the date".
+.venueKicker {
+  margin-top: 1.6em;
+}
+
+.venue {
+  margin-top: 0.15em;
+  font-size: clamp(2rem, min(11vw, 5.5dvh), 3.5rem);
+  font-style: italic;
+}
+
+.date {
+  margin-top: 1.1em;
+  font-size: clamp(0.8rem, 3.4vw, 1rem);
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
+  font-variant-numeric: oldstyle-nums;
+}
+
+// Progress line at the bottom, scaled from 0 to its full width by Loader.jsx.
+.progress {
+  position: absolute;
+  bottom: calc(9dvh + env(safe-area-inset-bottom));
+  left: 20%;
+  right: 20%;
+  height: 1px;
+  background: currentColor;
+}

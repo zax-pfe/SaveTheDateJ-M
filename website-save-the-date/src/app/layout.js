@@ -1,4 +1,4 @@
-import { EB_Garamond } from "next/font/google";
+import { EB_Garamond, Pinyon_Script } from "next/font/google";
 import "./globals.scss";
 
 const ebGaramond = EB_Garamond({
@@ -6,6 +6,14 @@ const ebGaramond = EB_Garamond({
   style: ["normal", "italic"],
   display: "swap",
   variable: "--font-eb-garamond",
+});
+
+// Script font, only for the venue name in the "script" layout of the Heading (debug trial).
+const pinyonScript = Pinyon_Script({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-script",
 });
 
 export const metadata = {
@@ -21,7 +29,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr" className={ebGaramond.variable}>
+    <html lang="fr" className={`${ebGaramond.variable} ${pinyonScript.variable}`}>
       <body>{children}</body>
     </html>
   );

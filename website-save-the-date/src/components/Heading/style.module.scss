@@ -1,0 +1,122 @@
+// Title block on the plain background above the mirror. Several layouts (Heading.jsx).
+// The big lines also follow the screen height (dvh), so on short phones they stay above the mirror.
+.heading {
+  position: absolute;
+  z-index: 1;
+  top: calc(5.5dvh + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  font-weight: 400;
+  line-height: 1;
+  color: #3b3730;
+  pointer-events: none;
+}
+
+// Letter-spacing adds a space after the last letter: negative margins keep spaced lines aligned.
+
+// --- Centered: small spaced capitals, the venue large in italics, the date small and spaced.
+.centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1rem;
+  text-align: center;
+}
+
+.kicker {
+  font-size: clamp(0.8rem, 3.4vw, 1rem);
+  letter-spacing: 0.38em;
+  margin-right: -0.38em;
+  text-transform: uppercase;
+}
+
+.venue {
+  margin-top: 0.12em;
+  font-size: clamp(2rem, min(11vw, 5.5dvh), 3.5rem);
+  font-style: italic;
+}
+
+.date {
+  margin-top: 1.1em;
+  font-size: clamp(0.8rem, 3.4vw, 1rem);
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
+  // Old-style figures, as in the mockup.
+  font-variant-numeric: oldstyle-nums;
+}
+
+// --- Editorial: venue on the left, date on the right, a thin rule under both.
+.editorial {
+  top: calc(5dvh + env(safe-area-inset-top));
+  left: 9vw;
+  right: 9vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 0.9rem;
+}
+
+// Place of the rule under the editorial title. Invisible: the rule itself is a plane of the
+// 3D scene that lines up on this box, so it can pass behind the mirror.
+.rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  visibility: hidden;
+}
+
+.editorialVenue {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(1.4rem, 6.2vw, 2rem);
+  line-height: 1.05;
+}
+
+.italic {
+  font-style: italic;
+}
+
+.editorialDate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6em;
+  margin-top: 0.3em;
+  font-size: clamp(0.75rem, 3.1vw, 0.95rem);
+  letter-spacing: 0.2em;
+  margin-right: -0.2em;
+  font-variant-numeric: oldstyle-nums;
+}
+
+// --- Script: as centered, the venue in a script font, the date between two short rules.
+.scriptVenue {
+  // Script capitals rise high above the letters: room so the V clears the kicker.
+  margin-top: 0.2em;
+  font-family: var(--font-script), cursive;
+  font-size: clamp(2.3rem, min(13vw, 6.5dvh), 4rem);
+  line-height: 1.1;
+}
+
+.ruledDate {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  margin-top: 0.7em;
+  font-size: clamp(0.8rem, 3.4vw, 1rem);
+  letter-spacing: 0.2em;
+  font-variant-numeric: oldstyle-nums;
+
+  &::before,
+  &::after {
+    content: "";
+    width: 2.4em;
+    border-top: 1px solid currentColor;
+  }
+
+  // The letter-spacing after the last letter, taken back so both rules are the same distance away.
+  &::after {
+    margin-left: -0.2em;
+  }
+}
