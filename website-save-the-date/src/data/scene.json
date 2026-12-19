@@ -5,5 +5,5 @@
   "portal-background": {"position":[0,-3.124,-13.5],"rotation":[0,0,0],"scale":[1.25,1.25,1.25]},
   "portal-ground": {"position":[0,0.6,-0.55],"rotation":[0,0,0],"scale":[0.69,0.69,0.69]},
   "shadow-wall": {"position":[0,0,-0.9],"rotation":[0,0,0],"scale":[1,1,1]},
-  "castle": {"position":[-0.63,0.589,-6],"rotation":[0,0,0],"scale":[1.44,1.44,1.44]}
+  "castle": {"position":[0.348,0.587,-6.002],"rotation":[0,0.006,0],"scale":[1.44,1.44,1.44]}
 }
