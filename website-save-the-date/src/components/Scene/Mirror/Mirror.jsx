@@ -1,6 +1,7 @@
 import { useTexture } from "@react-three/drei";
 import { AlwaysStencilFunc, ReplaceStencilOp } from "three";
 import Sprite from "@/components/Sprite/Sprite";
+import MirrorReflection from "@/components/Scene/MirrorReflection/MirrorReflection";
 import { PORTAL_STENCIL } from "@/data/portal";
 
 const HEIGHT = 3.72;
@@ -31,6 +32,7 @@ export default function Mirror() {
           stencilZPass={ReplaceStencilOp}
         />
       </mesh>
+      <MirrorReflection mask={glass} width={width} height={HEIGHT} />
     </Sprite>
   );
 }

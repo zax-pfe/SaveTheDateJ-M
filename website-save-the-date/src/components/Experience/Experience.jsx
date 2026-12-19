@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { button, useControls } from "leva";
@@ -14,6 +15,12 @@ import PostProcessing from "@/components/PostProcessing/PostProcessing";
 export default function Experience() {
   // Debug: logs the current view (camera position + the point it looks at), e.g. to pick animation keyframes.
   const get = useThree((state) => state.get);
+
+  // The camera looks at its target. R3F aims a new camera at the origin (down at the scene), and
+  // the orbit controls, which used to aim it at their target every frame, are disabled.
+  useEffect(() => {
+    get().camera.lookAt(...CAMERA_VIEWS.start.target);
+  }, [get]);
   useControls("camera", {
     fov: {
       value: CAMERA_VIEWS.start.fov,
@@ -38,7 +45,8 @@ export default function Experience() {
 
   return (
     <>
-      <OrbitControls makeDefault target={CAMERA_VIEWS.start.target} />
+      {/* Disabled (dragging moves the portal's view, Scene/Portal): kept for its target, used by the camera log. */}
+      <OrbitControls makeDefault enabled={false} target={CAMERA_VIEWS.start.target} />
       <color attach="background" args={["#f4ebd8"]} />
       {/* The sprites are lit (Lambert): an ambient light of π shows the images' own colors. */}
       <ambientLight intensity={Math.PI} />

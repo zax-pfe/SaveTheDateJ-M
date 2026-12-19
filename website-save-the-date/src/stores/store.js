@@ -15,6 +15,10 @@ export const useDebugStore = create(() => ({
   debug: false,
 }));
 
+// Slide of the portal's view (-1..1 on x and y), eased. Written every frame by the Portal, read by
+// the mirror's reflection: a plain object, no React re-render per frame.
+export const portalView = { x: 0, y: 0 };
+
 // Step of the experience: "loading" (fake loader) → "intro".
 export const useExperienceStore = create(() => ({
   phase: "loading",
