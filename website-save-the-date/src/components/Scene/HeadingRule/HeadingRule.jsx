@@ -36,16 +36,19 @@ export default function HeadingRule() {
     const box = anchor.getBoundingClientRect();
     const x0 = box.left - rect.left;
     const x1 = box.right - rect.left;
-    const y = box.top - rect.top;
+    // Middle of the box's height: the rule's axis.
+    const y = box.top - rect.top + box.height / 2;
 
     screenToWorld(x0, y, rect, camera, left);
     screenToWorld(x1, y, rect, camera, right);
-    // One CSS pixel lower, for the rule's thickness.
+    // One box height lower (1 CSS px), for the rule's thickness.
     screenToWorld(x0, y + box.height, rect, camera, below);
 
-    const thickness = left.y - below.y;
-    mesh.current.position.set((left.x + right.x) / 2, left.y - thickness / 2, RULE_Z);
-    mesh.current.scale.set(right.x - left.x, thickness, 1);
+    // From the left end to the right end. When the camera is turned (orbit controls), the
+    // two ends are no longer at the same height: the plane is tilted to join them.
+    mesh.current.position.set((left.x + right.x) / 2, (left.y + right.y) / 2, RULE_Z);
+    mesh.current.rotation.z = Math.atan2(right.y - left.y, right.x - left.x);
+    mesh.current.scale.set(left.distanceTo(right), left.distanceTo(below), 1);
   });
 
   return (

@@ -23,7 +23,8 @@ export default function PostProcessing() {
 
   useEffect(() => {
     // 4 samples of antialiasing for the sprites' edges (the composer has none by default).
-    const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
+    // Stencil buffer: the mirror's glass masks the portal scene with it (src/data/portal.js).
+    const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4, stencilBuffer: true });
     const composer = new EffectComposer(gl, target);
     const film = new FilmPass();
     composer.addPass(new RenderPass(scene, camera));
