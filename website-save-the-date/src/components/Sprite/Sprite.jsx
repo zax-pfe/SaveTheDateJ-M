@@ -16,8 +16,6 @@ export default function Sprite({
   id,
   url,
   height,
-  castShadow = false,
-  receiveShadow = false,
   outline = true,
   portal = false,
   children,
@@ -38,8 +36,8 @@ export default function Sprite({
   return (
     <DebugPivot id={id}>
       <group ref={innerRef}>
-        <mesh geometry={geometry} position-y={height / 2} castShadow={castShadow} receiveShadow={receiveShadow}>
-          {/* alphaTest: transparent pixels write no depth and cast no shadow. Keyed by size: the outline reads it at compile. */}
+        <mesh geometry={geometry} position-y={height / 2}>
+          {/* alphaTest: transparent pixels write no depth. Keyed by size: the outline reads it at compile. */}
           <meshLambertMaterial
             key={`${width}-${height}-${outline}`}
             map={texture}
@@ -48,12 +46,6 @@ export default function Sprite({
             side={DoubleSide}
             onBeforeCompile={addShaderOutline}
             {...stencil}
-          />
-          {/* Shadow with the same outlined shape. */}
-          <meshDepthMaterial
-            key={`depth-${width}-${height}-${outline}`}
-            attach="customDepthMaterial"
-            onBeforeCompile={addShaderOutline}
           />
         </mesh>
         {children}

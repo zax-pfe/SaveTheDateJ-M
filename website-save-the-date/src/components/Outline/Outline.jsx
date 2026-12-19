@@ -14,29 +14,22 @@ const outlineUniforms = {
   uOutlineColor: { value: new Color("#ffffff") },
 };
 
-// A plane showing the [u0, u1] horizontal slice of its texture, `width` × `height`,
-// with OUTLINE_PADDING added on the sides that are an edge of the image (not on a cut).
+// A plane showing its texture, `width` × `height`, with OUTLINE_PADDING added around it.
 // The padding's UVs go beyond [0, 1]; the outline shader treats them as transparent.
-export function createOutlinedPlane(width, height, u0 = 0, u1 = 1) {
-  const padLeft = u0 === 0 ? OUTLINE_PADDING : 0;
-  const padRight = u1 === 1 ? OUTLINE_PADDING : 0;
+export function createOutlinedPlane(width, height) {
   const pad = OUTLINE_PADDING;
+  const geometry = new PlaneGeometry(width + pad * 2, height + pad * 2);
 
-  const geometry = new PlaneGeometry(width + padLeft + padRight, height + pad * 2);
-  geometry.translate((padRight - padLeft) / 2, 0, 0);
-
-  const uPerWorld = (u1 - u0) / width;
   const uv = geometry.attributes.uv;
   for (let i = 0; i < uv.count; i++) {
-    uv.setX(i, MathUtils.lerp(u0 - padLeft * uPerWorld, u1 + padRight * uPerWorld, uv.getX(i)));
+    uv.setX(i, MathUtils.lerp(-pad / width, 1 + pad / width, uv.getX(i)));
     uv.setY(i, MathUtils.lerp(-pad / height, 1 + pad / height, uv.getY(i)));
   }
 
   return geometry;
 }
 
-// onBeforeCompile for the visible material and the shadow (depth) material.
-// textureWidth/textureHeight: world size of the WHOLE texture (for a slice: width / (u1 - u0)).
+// onBeforeCompile for the image's material. textureWidth/textureHeight: world size of the texture.
 export function addOutline(shader, textureWidth, textureHeight) {
   shader.uniforms.uOutlineWidth = outlineUniforms.uOutlineWidth;
   shader.uniforms.uOutlineColor = outlineUniforms.uOutlineColor;

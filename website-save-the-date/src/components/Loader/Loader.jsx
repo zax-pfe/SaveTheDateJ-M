@@ -5,8 +5,8 @@ import styles from "./style.module.scss";
 
 const LINES = [
   { text: "Save the date", className: styles.kicker },
-  { text: "Château de", className: `${styles.kicker} ${styles.venueKicker}` },
-  { text: "Villersexel", className: styles.venue },
+  { text: "Mariage", className: `${styles.kicker} ${styles.venueKicker}` },
+  { text: "Marie et Jean", className: styles.venue },
   { text: "03 · 06 · 2028", className: styles.date },
 ];
 
