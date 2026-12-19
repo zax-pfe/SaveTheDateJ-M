@@ -8,6 +8,7 @@ import { PORTAL_STENCIL } from "@/data/portal";
 // An image on a plane, `height` tall with the image's ratio, standing on its origin, with a white outline.
 // Placed with the transform saved under `id` in src/data/scene.json.
 // outline: false for an image that already has its own outline (no shader outline).
+// castShadow: casts a shadow on the background (Scene/ShadowWall), cut out by the image's alpha.
 // portal: drawn only through the mirror's glass (see src/data/portal.js).
 // children: rendered in the same pivot, so they move with the image.
 // innerRef: a group inside the pivot holding the image and its children, to animate them
@@ -16,6 +17,7 @@ export default function Sprite({
   id,
   url,
   height,
+  castShadow = false,
   outline = true,
   portal = false,
   children,
@@ -36,7 +38,7 @@ export default function Sprite({
   return (
     <DebugPivot id={id}>
       <group ref={innerRef}>
-        <mesh geometry={geometry} position-y={height / 2}>
+        <mesh geometry={geometry} position-y={height / 2} castShadow={castShadow}>
           {/* alphaTest: transparent pixels write no depth. Keyed by size: the outline reads it at compile. */}
           <meshLambertMaterial
             key={`${width}-${height}-${outline}`}

@@ -1,8 +1,10 @@
 import { create } from "zustand";
 
 // Debug mode: on when the URL ends with #debug (debug panel + gizmos).
+// orbit: orbit controls on (debug panel, "camera" folder); the portal's slide is then off.
 export const useDebugStore = create(() => ({
   debug: false,
+  orbit: false,
 }));
 
 // Slide of the portal's view (-1..1 on x and y), eased. Written every frame by the Portal, read by

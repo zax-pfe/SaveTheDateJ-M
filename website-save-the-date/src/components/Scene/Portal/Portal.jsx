@@ -5,7 +5,7 @@ import DebugPivot from "@/components/DebugPivot/DebugPivot";
 import Sprite from "@/components/Sprite/Sprite";
 import { CAMERA_VIEWS } from "@/data/camera";
 import { PORTAL_STENCIL } from "@/data/portal";
-import { portalView } from "@/stores/store";
+import { portalView, useDebugStore } from "@/stores/store";
 
 // Stencil test of the portal's plain materials: drawn only inside the mirror's glass.
 const STENCIL = { stencilWrite: true, stencilRef: PORTAL_STENCIL, stencilFunc: EqualStencilFunc };
@@ -53,6 +53,8 @@ export default function Portal() {
     const clamp = (value) => MathUtils.clamp(value, -1, 1);
 
     const onDown = (event) => {
+      // Orbit controls on (debug): dragging turns the camera only.
+      if (useDebugStore.getState().orbit) return;
       start = { x: event.clientX, y: event.clientY, target: [...state.target] };
       state.held = true;
     };
@@ -68,6 +70,7 @@ export default function Portal() {
     };
     // Scrolling pushes the view the way the content scrolls; it drifts back once the wheel stops.
     const onWheel = (event) => {
+      if (useDebugStore.getState().orbit) return;
       state.target[0] = clamp(state.target[0] - event.deltaX / WHEEL_RANGE);
       state.target[1] = clamp(state.target[1] - event.deltaY / WHEEL_RANGE);
     };

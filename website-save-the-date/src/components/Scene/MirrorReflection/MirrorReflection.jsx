@@ -8,21 +8,38 @@ import { portalView } from "@/stores/store";
 // - a tinted darkening toward the glass's edges, so it reads as glass, always there;
 // - two diagonal bands of light (a wide one and a thin one beside it), visible at rest and
 //   brighter while the view is slid, sweeping across the glass as the mirror tilts.
-// Tuned in the "mirror reflection" folder of the debug panel.
+// Can be turned off in the "mirror reflection" folder of the debug panel.
+
+// edge: strength of the edge darkening, from edgeStart (0 center, 0.5 edge), in tint.
+// rest/moving: light of the bands at rest and at full slide. angle (radians), width, gap (to the
+// thin band), softness: their shape. position: where they are at rest; sweep: how far they travel.
+const REFLECTION = {
+  tint: "#5d6b70",
+  edge: 0.3,
+  edgeStart: 0.25,
+  rest: 0.2,
+  moving: 0.45,
+  angle: (35 * Math.PI) / 180,
+  width: 0.1,
+  gap: 0.16,
+  softness: 0.7,
+  position: -0.05,
+  sweep: 0.1,
+};
 
 // Initial values; the material may hold its own copy, so they are updated through its ref.
 const uniforms = {
   uMask: { value: null },
   uAspect: { value: 1 },
-  uTint: { value: new Color("#5d6b70") },
-  uEdge: { value: 0.3 },
-  uEdgeStart: { value: 0.25 },
-  uLight: { value: 0.2 },
-  uAngle: { value: 0 },
-  uWidth: { value: 0.1 },
-  uGap: { value: 0.16 },
-  uSoftness: { value: 0.7 },
-  uOffset: { value: 0 },
+  uTint: { value: new Color(REFLECTION.tint) },
+  uEdge: { value: REFLECTION.edge },
+  uEdgeStart: { value: REFLECTION.edgeStart },
+  uLight: { value: REFLECTION.rest },
+  uAngle: { value: REFLECTION.angle },
+  uWidth: { value: REFLECTION.width },
+  uGap: { value: REFLECTION.gap },
+  uSoftness: { value: REFLECTION.softness },
+  uOffset: { value: REFLECTION.position },
 };
 
 const vertexShader = /* glsl */ `
@@ -73,46 +90,28 @@ const fragmentShader = /* glsl */ `
 `;
 
 export default function MirrorReflection({ mask, width, height }) {
-  const controls = useControls("mirror reflection", {
-    edge: { value: 0.3, min: 0, max: 1, step: 0.01, label: "edge shading" },
-    edgeStart: { value: 0.25, min: 0, max: 0.5, step: 0.01, label: "edge shading from" },
-    tint: { value: "#5d6b70", label: "edge tint" },
-    rest: { value: 0.2, min: 0, max: 1, step: 0.01, label: "light (at rest)" },
-    moving: { value: 0.45, min: 0, max: 1, step: 0.01, label: "light (moving)" },
-    angle: { value: 35, min: -90, max: 90, step: 1, label: "light angle (°)" },
-    width: { value: 0.1, min: 0.01, max: 0.5, step: 0.005, label: "light width" },
-    gap: { value: 0.16, min: 0, max: 0.6, step: 0.005, label: "second band gap" },
-    softness: { value: 0.7, min: 0, max: 1, step: 0.01 },
-    position: { value: -0.05, min: -0.8, max: 0.8, step: 0.01, label: "light position" },
-    sweep: { value: 0.1, min: 0, max: 1, step: 0.01, label: "light sweep (moving)" },
+  const { enabled } = useControls("mirror reflection", {
+    enabled: { value: true, label: "mirror reflection" },
   });
-
   const material = useRef(null);
 
   useEffect(() => {
     const uniforms = material.current.uniforms;
     uniforms.uMask.value = mask;
     uniforms.uAspect.value = width / height;
-    uniforms.uTint.value.set(controls.tint);
-    uniforms.uEdge.value = controls.edge;
-    uniforms.uEdgeStart.value = controls.edgeStart;
-    uniforms.uAngle.value = (controls.angle * Math.PI) / 180;
-    uniforms.uWidth.value = controls.width;
-    uniforms.uGap.value = controls.gap;
-    uniforms.uSoftness.value = controls.softness;
-  }, [mask, width, height, controls]);
+  }, [mask, width, height]);
 
   useFrame(() => {
     const uniforms = material.current.uniforms;
     // How far the view is slid (0 at rest, 1 at full slide): brighter light, swept across.
     const moved = Math.min(Math.hypot(portalView.x, portalView.y), 1);
-    uniforms.uLight.value = MathUtils.lerp(controls.rest, controls.moving, moved);
-    uniforms.uOffset.value = controls.position - portalView.x * controls.sweep;
+    uniforms.uLight.value = MathUtils.lerp(REFLECTION.rest, REFLECTION.moving, moved);
+    uniforms.uOffset.value = REFLECTION.position - portalView.x * REFLECTION.sweep;
   });
 
   return (
     // Just in front of the frame's plane; no depth write, so nothing behind is hidden.
-    <mesh position={[0, height / 2, 0.001]}>
+    <mesh position={[0, height / 2, 0.001]} visible={enabled}>
       <planeGeometry args={[width, height]} />
       <shaderMaterial
         ref={material}
