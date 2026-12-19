@@ -125,7 +125,7 @@ export default function Portal() {
             </mesh>
           </DebugPivot>
 
-          <Sprite id="castle" url="/assets/Img-gsap/castle_2.webp" height={1.45} portal />
+          <Sprite id="castle" url="/assets/IMG/castle.webp" height={1.45} portal />
         </group>
       </group>
     </group>
