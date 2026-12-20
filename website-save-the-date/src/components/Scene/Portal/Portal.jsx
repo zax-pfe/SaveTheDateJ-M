@@ -146,7 +146,7 @@ export default function Portal() {
             </mesh>
           </DebugPivot>
 
-          <Sprite id="castle" url="/assets/IMG/castle.webp" height={1.45} portal />
+          <Sprite id="castle" url="/assets/IMG/chateau-v2.webp" height={1.45} portal />
 
           {LAWN.map(({ id, url, height }) => (
             <Sprite key={id} id={id} url={url} height={height} portal />

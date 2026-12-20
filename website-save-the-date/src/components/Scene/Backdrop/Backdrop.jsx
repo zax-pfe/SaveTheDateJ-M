@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
+import { useTexture } from "@react-three/drei";
 import gsap from "gsap";
 import { EqualStencilFunc, SRGBColorSpace, VideoTexture } from "three";
-import Sprite from "@/components/Sprite/Sprite";
+import DebugPivot from "@/components/DebugPivot/DebugPivot";
 import { PORTAL_STENCIL } from "@/data/portal";
 import { useExperienceStore } from "@/stores/store";
 
 const URL = "/assets/VIDEO/Dream%2011.mp4";
-// The painted image the video starts from: shown until the video has a frame, and for good if
-// it never plays (iPhone in-app browsers may block it).
+// The video draws a painting on a white page: it starts on plain white (shown until it plays)
+// and ends on this painted image (shown instead of the video if it cannot play: iPhone in-app
+// browsers may block it, or with reduced motion).
 const POSTER = "/assets/img-nico/background.jpg";
 // Width / height of the video (and of the image), known before it loads.
 const ASPECT = 2304 / 3840;
@@ -16,6 +18,8 @@ const ASPECT = 2304 / 3840;
 const HEIGHT = 10;
 // Wait after "Entrer" before the video plays (s): the loader has faded and the scene is settling.
 const DELAY = 1.2;
+// Its frames still sent to the GPU this long after its end (s), see useFrame below.
+const AFTER_END = 1;
 
 // Easing of the video's progress: its whole length is played over `duration` (s), following
 // `ease` (a GSAP ease). Done by steering the playback speed every frame, not by seeking (seeking
@@ -24,22 +28,24 @@ const DELAY = 1.2;
 const PROGRESS = { duration: 2.6, ease: "power2.inOut", follow: 3, rate: [0.07, 4] };
 const ease = gsap.parseEase(PROGRESS.ease);
 
-// From the start, once, after DELAY; with reduced motion, straight to the last frame.
-// Calls onStart when it starts playing. Returns a function cancelling the wait.
-function playOnce(video, onStart) {
+// From the start, once, after DELAY. Calls onStart when it starts playing, onFail if it cannot
+// (blocked, or reduced motion). Returns a function cancelling the wait.
+function playOnce(video, onStart, onFail) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    // Its length is known once loaded.
-    const toEnd = () => (video.currentTime = video.duration);
-    if (Number.isFinite(video.duration)) toEnd();
-    else video.addEventListener("loadedmetadata", toEnd, { once: true });
+    onFail();
     return undefined;
   }
   video.currentTime = 0;
   const timer = setTimeout(() => {
     video.playbackRate = PROGRESS.rate[0];
-    video.play().then(onStart, () => {});
+    video.play().then(onStart, onFail);
   }, DELAY * 1000);
   return () => clearTimeout(timer);
+}
+
+// Sends the video's current frame to the GPU (at the next render).
+function upload(texture) {
+  texture.needsUpdate = true;
 }
 
 // Speed for this frame: the eased speed, plus a correction toward the eased position.
@@ -57,9 +63,9 @@ function steer(video, elapsed) {
 
 // The painted backdrop of the mirror's scene, as a video (sky, mountains, basilica, train).
 // It plays once a moment after the scene appears ("Entrer" clicked), its progress eased (PROGRESS),
-// then stays on its last frame. Until it has a frame, the painted image stands in: nothing waits
-// for the video (on iPhone a video not playing never loads, the scene would stay blank).
-// Masked by the glass (stencil). With reduced motion: its last frame, still.
+// then stays on its last frame. Until it plays, a white page (its first frame) stands in: nothing
+// waits for the video (on iPhone a video not playing never loads, the scene would stay blank).
+// If it cannot play, the painted image (its last frame). Masked by the glass (stencil).
 export default function Backdrop() {
   const video = useMemo(() => {
     const element = document.createElement("video");
@@ -77,17 +83,19 @@ export default function Backdrop() {
   }, [video]);
   useEffect(() => () => texture.dispose(), [texture]);
 
-  // The video has a frame to show (loaded, or playing).
+  const poster = useTexture(POSTER);
+
+  // The video is playing (its frames are shown); failed: it cannot play (the poster is shown).
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const show = () => setReady(true);
-    video.addEventListener("loadeddata", show);
-    video.addEventListener("playing", show);
-    return () => {
-      video.removeEventListener("loadeddata", show);
-      video.removeEventListener("playing", show);
+    const show = () => {
+      upload(texture);
+      setReady(true);
     };
-  }, [video]);
+    video.addEventListener("playing", show);
+    return () => video.removeEventListener("playing", show);
+  }, [video, texture]);
 
   const started = useExperienceStore((state) => state.phase !== "loading");
   // When the eased playing started (clock time, s); null before.
@@ -95,27 +103,43 @@ export default function Backdrop() {
 
   useEffect(() => {
     if (!started) return undefined;
-    return playOnce(video, () => (playing.current = performance.now() / 1000));
+    return playOnce(
+      video,
+      () => (playing.current = performance.now() / 1000),
+      () => setFailed(true),
+    );
   }, [started, video]);
 
+  // While it plays, and for a moment after its end (its last frame can reach the element a little
+  // late): its frame to the GPU, every frame. Not left to the VideoTexture (it follows the video
+  // with requestVideoFrameCallback, which its dispose() stops: React's StrictMode calls it in dev).
+  // When it ended (clock time, s); null before.
+  const ended = useRef(null);
   useFrame(() => {
-    if (playing.current === null || video.ended) return;
-    steer(video, performance.now() / 1000 - playing.current);
+    const now = performance.now() / 1000;
+    if (playing.current === null || (ended.current !== null && now - ended.current > AFTER_END)) return;
+    upload(texture);
+    if (!video.ended) steer(video, now - playing.current);
+    else ended.current ??= now;
   });
 
+  const stencil = { stencilWrite: true, stencilRef: PORTAL_STENCIL, stencilFunc: EqualStencilFunc };
+
+  // Standing on its origin, like the Sprites. The page (white, or the poster), the video in front.
   return (
-    <Sprite id="portal-background" url={POSTER} height={HEIGHT} outline={false} portal>
-      {/* The video, just in front of the image, once it has a frame. */}
+    <DebugPivot id="portal-background">
+      <mesh position-y={HEIGHT / 2} visible={!failed}>
+        <planeGeometry args={[HEIGHT * ASPECT, HEIGHT]} />
+        <meshBasicMaterial color="white" toneMapped={false} {...stencil} />
+      </mesh>
+      <mesh position-y={HEIGHT / 2} visible={failed}>
+        <planeGeometry args={[HEIGHT * ASPECT, HEIGHT]} />
+        <meshBasicMaterial map={poster} toneMapped={false} {...stencil} />
+      </mesh>
       <mesh position={[0, HEIGHT / 2, 0.001]} visible={ready}>
         <planeGeometry args={[HEIGHT * ASPECT, HEIGHT]} />
-        <meshBasicMaterial
-          map={texture}
-          toneMapped={false}
-          stencilWrite
-          stencilRef={PORTAL_STENCIL}
-          stencilFunc={EqualStencilFunc}
-        />
+        <meshBasicMaterial map={texture} toneMapped={false} {...stencil} />
       </mesh>
-    </Sprite>
+    </DebugPivot>
   );
 }
