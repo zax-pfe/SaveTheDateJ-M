@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import { Leva } from "leva";
 import Modal from "@/components/Modal/Modal";
+import GuestForm from "@/components/GuestForm/GuestForm";
 import Loader from "@/components/Loader/Loader";
 import Music from "@/components/Music/Music";
 import Heading from "@/components/Heading/Heading";
@@ -17,6 +18,8 @@ const Canvas = dynamic(() => import("@/components/Canvas/Canvas"), {
 export default function Home() {
   const debug = useDebugStore((state) => state.debug);
   const phase = useExperienceStore((state) => state.phase);
+  const form = useExperienceStore((state) => state.form);
+  const closeForm = () => useExperienceStore.setState({ form: false });
 
   useEffect(() => listenDebugMode(), []);
 
@@ -24,7 +27,9 @@ export default function Home() {
     <main className={styles.page}>
       <Canvas />
       <Heading />
-      <Modal />
+      <Modal open={form} onClose={closeForm} label="Le faire-part : vos coordonnées">
+        <GuestForm onClose={closeForm} />
+      </Modal>
       <Music />
       {phase !== "intro" && <Loader />}
       {/* Debug panel, only visible with #debug in the URL. */}

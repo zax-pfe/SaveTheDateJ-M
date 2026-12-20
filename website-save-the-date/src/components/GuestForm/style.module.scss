@@ -1,49 +1,232 @@
-// Minimal styles only. Final design to come.
+// The address form and the thank-you screen, on the paper sheet of the Modal.
+$ink: #3b3730;
+$muted: rgba(59, 55, 48, 0.62);
+$faint: rgba(59, 55, 48, 0.38);
+$rule: rgba(59, 55, 48, 0.28);
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: calc(1.6rem + env(safe-area-inset-top)) 2.25rem calc(1.8rem + env(safe-area-inset-bottom));
+}
+
+// Small spaced capitals. Letter-spacing adds a space after the last letter: the negative margin
+// keeps them aligned.
+.caps {
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
+  text-transform: uppercase;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.close {
+  padding: 0.6rem 0;
+  margin-block: -0.6rem;
+
+  &:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+}
+
+// --- Form
 
 .form {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 1rem;
-  max-width: 32rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
+}
+
+.title {
+  margin-top: 2.2rem;
+  font-size: clamp(2.3rem, 10vw, 2.8rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.intro {
+  margin-top: 0.9rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid $ink;
+  color: $muted;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1.9rem;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  float: left; // Lets the legend sit in the fieldset's flow (no border notch).
+  width: 100%;
+}
+
+.number {
+  font-size: 1rem;
+  font-style: italic;
+}
+
+.dash {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+
+  &:has(.wide) {
+    grid-template-columns: 0.8fr 1.6fr;
+  }
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  min-width: 0;
 }
 
+.label {
+  display: flex;
+  margin-bottom: 0.3rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.optional {
+  color: $muted;
+  font-size: 0.82rem;
+  font-style: italic;
+}
+
+// Underline only. 16px or more: iOS doesn't zoom on focus.
 .input {
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  font-size: 16px; // Prevents iOS zoom on focus.
-  border: 1px solid currentColor;
-  border-radius: 0.25rem;
-}
+  width: 100%;
+  padding: 0.55rem 0 0.45rem;
+  border: 0;
+  border-bottom: 1px solid $rule;
+  border-radius: 0;
+  background: transparent;
+  color: $ink;
+  font-size: 1.2rem;
+  outline: none;
+  transition: border-color 0.3s ease;
 
-.privacy {
-  font-size: 0.9rem;
-  opacity: 0.8;
-}
+  &::placeholder {
+    color: $faint;
+    font-style: italic;
+  }
 
-.error {
-  color: #b00020;
-}
-
-.submit {
-  min-height: 2.75rem;
-  border: 1px solid currentColor;
-  border-radius: 0.25rem;
-
-  &:disabled {
-    opacity: 0.5;
+  &:focus {
+    border-bottom-color: $ink;
   }
 }
 
-.success {
-  max-width: 32rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
+.privacy {
+  margin-top: 2.2rem;
+  color: $muted;
+  font-size: 0.85rem;
+  font-style: italic;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.error {
+  margin-top: 1rem;
+  color: #8a3a2c;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+// --- Word between two lines (Envoyer, Retour)
+
+.lined {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  margin-top: 1.6rem;
+}
+
+.line {
+  width: clamp(3rem, 16vw, 4.5rem);
+  height: 1px;
+  background: currentColor;
+}
+
+.linedButton {
+  padding: 0.7rem 0.2rem;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+}
+
+// --- Thank you
+
+.thanks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.thanksBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.merci {
+  margin-top: 1rem;
+  font-size: clamp(3rem, 14vw, 3.6rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.thanksText {
+  max-width: 18rem;
+  margin-top: 1rem;
+  color: $muted;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+  font-size: 1rem;
+  font-style: italic;
 }

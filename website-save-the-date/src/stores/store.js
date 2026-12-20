@@ -13,8 +13,10 @@ export const portalView = { x: 0, y: 0 };
 
 // Step of the experience: "loading" (loader) → "entering" ("Entrer" clicked, the loader fades out,
 // the scene starts arriving) → "intro" (loader gone).
+// form: the address form is open (tap on the mailbox).
 export const useExperienceStore = create(() => ({
   phase: "loading",
+  form: false,
 }));
 
 export function listenDebugMode() {

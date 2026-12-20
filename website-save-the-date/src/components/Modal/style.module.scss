@@ -1,14 +1,17 @@
+// Paper sheet over the whole screen, scrolling if its content is taller.
 .modal {
   position: fixed;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  z-index: 20;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fdfbf2;
+  color: #3b3730;
+  outline: none;
 }
 
 .content {
-  position: relative;
-  width: 100%;
-  max-height: 100dvh;
-  overflow-y: auto;
+  min-height: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
 }
