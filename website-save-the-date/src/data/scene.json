@@ -6,7 +6,7 @@
   "portal-ground": {"position":[0,0.6,-0.55],"rotation":[0,0,0],"scale":[0.69,0.69,0.69]},
   "shadow-wall": {"position":[0,0,-0.9],"rotation":[0,0,0],"scale":[1,1,1]},
   "castle": {"position":[1.473,0.589,-6.014],"rotation":[0,0.009,0],"scale":[2.3,2.3,2.3]},
-  "ronflex": {"position":[0.24,0.6,-1.6],"rotation":[0,0,0],"scale":[1,1,1]},
+  "ronflex": {"position":[0.423,0.589,-2.34],"rotation":[-0.001,0.001,0],"scale":[1,1,1]},
   "grass-1": {"position":[-0.047,0.737,-5.014],"rotation":[-0.001,0,0],"scale":[1,1,1]},
   "grass-2": {"position":[0.185,1.05,-5.8],"rotation":[0,0,0],"scale":[0.51,0.51,0.51]},
   "grass-3": {"position":[1.308,1.05,-5.8],"rotation":[0,0,0],"scale":[0.51,0.51,0.51]},

@@ -52,7 +52,7 @@ const fragmentShader = /* glsl */ `
                 + max(0.0, 1.0 - abs(uv.y) * 14.0) * (1.0 - abs(uv.x)));
     rays *= uRays * vBright * vBright;
     float alpha = clamp(core + halo + rays, 0.0, 1.0) * (1.0 - smoothstep(0.85, 1.0, r));
-    alpha *= uOpacity * (0.3 + 0.7 * vBright);
+    alpha *= uOpacity * (0.6 + 0.4 * vBright);
     vec3 color = mix(uColor, uHot, clamp(core * uEmissive * (0.5 + 0.5 * vBright) + rays, 0.0, 1.0));
     gl_FragColor = vec4(color, alpha);
     #include <colorspace_fragment>
@@ -75,14 +75,14 @@ export default function Particles({ folder = "particles", portal = false, defaul
     additive: { value: defaults.additive ?? false, label: "additive blend" },
     opacity: { value: defaults.opacity ?? 0.9, min: 0, max: 1, step: 0.01 },
     size: { value: defaults.size ?? 0.22, min: 0.01, max: 0.6, step: 0.005 },
-    core: { value: defaults.core ?? 0.15, min: 0.02, max: 0.8, step: 0.01, label: "core radius" },
+    core: { value: defaults.core ?? 0.22, min: 0.02, max: 0.8, step: 0.01, label: "core radius" },
     emissive: { value: defaults.emissive ?? 0.8, min: 0, max: 1, step: 0.01, label: "emissive" },
-    glow: { value: defaults.glow ?? 0.3, min: 0, max: 1, step: 0.01, label: "halo" },
+    glow: { value: defaults.glow ?? 0.45, min: 0, max: 1, step: 0.01, label: "halo" },
     rays: { value: defaults.rays ?? 0.8, min: 0, max: 1, step: 0.01, label: "sparkle" },
     rise: { value: defaults.rise ?? 0.03, min: 0, max: 0.5, step: 0.005, label: "rise speed" },
     float: { value: defaults.float ?? 0.12, min: 0, max: 0.6, step: 0.005, label: "float amount" },
     floatSpeed: { value: defaults.floatSpeed ?? 0.35, min: 0, max: 2, step: 0.05, label: "float speed" },
-    blink: { value: defaults.blink ?? 0.85, min: 0, max: 1, step: 0.01, label: "blink amount" },
+    blink: { value: defaults.blink ?? 0.7, min: 0, max: 1, step: 0.01, label: "blink amount" },
     blinkSpeed: { value: defaults.blinkSpeed ?? 0.9, min: 0, max: 5, step: 0.05, label: "blink speed" },
     blinkSharpness: { value: defaults.blinkSharpness ?? 4, min: 1, max: 12, step: 0.5, label: "blink sharpness" },
     width: { value: defaults.width ?? 10, min: 1, max: 30, step: 0.1, label: "area width" },
