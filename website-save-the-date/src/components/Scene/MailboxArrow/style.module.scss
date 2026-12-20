@@ -1,0 +1,118 @@
+// One cycle, looping: the text writes in, the arrow draws, then its head; it stays, fades out,
+// and comes back. The arrow itself never moves. $start: wait before the first cycle (s);
+// $cycle: length of a cycle (s). The steps are shares of the cycle (keyframes below).
+$start: 1.2;
+$cycle: 7;
+
+// The SVG's bottom-right (the arrow's tip, at 140, 94) on the pinned point.
+.hint {
+  transform: translate(-140px, -94px);
+  color: #3b3730;
+}
+
+.svg {
+  display: block;
+  // The global max-width: 100% would squash it to 0 in its unsized container.
+  max-width: none;
+  overflow: visible;
+  // A paper-colored edge, like the sprites' outline: readable over the dress and the castle.
+  filter: drop-shadow(0 0 1px #fdfbf2) drop-shadow(0 0 1.5px #fdfbf2) drop-shadow(0 0 2px #fdfbf2);
+  animation: fade #{$cycle}s linear #{$start}s infinite both;
+}
+
+.text {
+  fill: currentColor;
+  font-family: var(--font-script), cursive;
+  font-size: 30px;
+  // Written from left to right.
+  clip-path: inset(0 100% 0 0);
+  animation: write #{$cycle}s linear #{$start}s infinite both;
+}
+
+.stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  // Hidden: the gap (longer than the path) covers it. The offset is a hair past the dash's end,
+  // or its round cap would show as a dot at the start of the line.
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.01;
+}
+
+.arrow {
+  animation: draw-arrow #{$cycle}s linear #{$start}s infinite both;
+}
+
+.head {
+  animation: draw-head #{$cycle}s linear #{$start}s infinite both;
+}
+
+// 0 → 16%: written (about 1.1 s of a 7 s cycle).
+@keyframes write {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  16%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+// 13 → 24%: the arrow draws, as the text ends.
+@keyframes draw-arrow {
+  0%,
+  13% {
+    stroke-dashoffset: 1.01;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  24%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+// 22 → 27%: then its head.
+@keyframes draw-head {
+  0%,
+  22% {
+    stroke-dashoffset: 1.01;
+    animation-timing-function: ease-out;
+  }
+  27%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+// Stays until 70%, fades out by 82%, hidden until the next cycle (where it is redrawn).
+@keyframes fade {
+  0%,
+  70% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  82%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg,
+  .text,
+  .arrow,
+  .head {
+    animation: none;
+  }
+
+  .text {
+    clip-path: none;
+  }
+
+  .stroke {
+    stroke-dashoffset: 0;
+  }
+}

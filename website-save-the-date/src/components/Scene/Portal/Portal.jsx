@@ -5,6 +5,7 @@ import DebugPivot from "@/components/DebugPivot/DebugPivot";
 import Sprite from "@/components/Sprite/Sprite";
 import GroundMaterial from "@/components/Scene/Ground/Ground";
 import Particles from "@/components/Scene/Particles/Particles";
+import Backdrop from "@/components/Scene/Backdrop/Backdrop";
 import { CAMERA_VIEWS } from "@/data/camera";
 import { PORTAL_STENCIL } from "@/data/portal";
 import { portalView, useDebugStore } from "@/stores/store";
@@ -25,7 +26,7 @@ const EYE = CAMERA_VIEWS.start.position;
 // Parallax, on top of the turn: how far each layer slides (world units) at full drag. The backdrop,
 // the farthest, moves the most, as through a window. The castle and its ground only slide
 // sideways (moving them up would lift the ground off the bottom of the glass).
-const PARALLAX = { backdrop: [0.25, 0.18], castle: [0.1, 0] };
+const PARALLAX = { backdrop: [0.375, 0.27], castle: [0.15, 0] };
 // Small things on the lawn: Ronflex near the front with a tuft before him, one tuft midway,
 // and three tufts along the castle's foot (they soften its straight lower edge). They slide with the ground (castle layer).
 // Sizes are world sizes, close for all the tufts: the perspective makes the far ones look
@@ -127,8 +128,8 @@ export default function Portal() {
     <group ref={pivot} position={EYE}>
       <group position={EYE.map((value) => -value)}>
         <group ref={backdrop}>
-          {/* Painted backdrop, the farthest. Its white bottom is hidden by the ground. */}
-          <Sprite id="portal-background" url="/assets/img-nico/background.jpg" height={10} outline={false} portal />
+          {/* Painted backdrop (a video), the farthest. Its white bottom is hidden by the ground. */}
+          <Backdrop />
         </group>
 
         <group ref={castle}>

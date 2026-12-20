@@ -107,17 +107,7 @@ $rule: rgba(59, 55, 48, 0.28);
 }
 
 .label {
-  display: flex;
   margin-bottom: 0.3rem;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.optional {
-  color: $muted;
-  font-size: 0.82rem;
-  font-style: italic;
 }
 
 // Underline only. 16px or more: iOS doesn't zoom on focus.

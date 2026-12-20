@@ -18,7 +18,6 @@ const SECTIONS = [
         { name: "first_name", label: "Prénom", placeholder: "Camille", autoComplete: "given-name", required: true },
         { name: "last_name", label: "Nom", placeholder: "Durand", autoComplete: "family-name", required: true },
       ],
-      [{ name: "email", label: "E-mail", placeholder: "camille@exemple.fr", type: "email", autoComplete: "email" }],
     ],
   },
   {
@@ -26,7 +25,6 @@ const SECTIONS = [
     title: "Votre adresse",
     rows: [
       [{ name: "address", label: "Adresse", placeholder: "12 rue des Tilleuls", autoComplete: "address-line1", required: true }],
-      [{ name: "address_complement", label: "Complément d'adresse", placeholder: "Bâtiment, étage…", autoComplete: "address-line2" }],
       [
         { name: "postal_code", label: "Code postal", placeholder: "70110", autoComplete: "postal-code", inputMode: "numeric", required: true },
         { name: "city", label: "Ville", placeholder: "Villersexel", autoComplete: "address-level2", required: true, wide: true },
@@ -150,7 +148,6 @@ function Field({ name, label, placeholder, type = "text", autoComplete, inputMod
     <label className={`${styles.field} ${wide ? styles.wide : ""}`}>
       <span className={styles.label}>
         <span className={styles.caps}>{label}</span>
-        {!required && <span className={styles.optional}>facultatif</span>}
       </span>
       <input
         className={styles.input}
