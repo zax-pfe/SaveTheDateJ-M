@@ -1,0 +1,34 @@
+// Ring around the finger, centered on the press point (left/top set inline).
+// Over the canvas, under the form's sheet (z-index 20).
+.gauge {
+  position: fixed;
+  z-index: 10;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  pointer-events: none;
+}
+
+.svg {
+  display: block;
+  max-width: none;
+  overflow: visible;
+  // From the top, clockwise.
+  transform: rotate(-90deg);
+}
+
+.track,
+.fill {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.track {
+  stroke: #fdfbf2;
+  opacity: 0.9;
+}
+
+.fill {
+  stroke: #3b3730;
+  stroke-linecap: round;
+}

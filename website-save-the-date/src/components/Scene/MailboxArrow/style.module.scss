@@ -15,7 +15,7 @@ $cycle: 7;
   // The global max-width: 100% would squash it to 0 in its unsized container.
   max-width: none;
   overflow: visible;
-  // A paper-colored edge, like the sprites' outline: readable over the dress and the castle.
+  // A paper-colored edge, like the sprites' outline: readable over the scene behind.
   filter: drop-shadow(0 0 1px #fdfbf2) drop-shadow(0 0 1.5px #fdfbf2) drop-shadow(0 0 2px #fdfbf2);
   animation: fade #{$cycle}s linear #{$start}s infinite both;
 }

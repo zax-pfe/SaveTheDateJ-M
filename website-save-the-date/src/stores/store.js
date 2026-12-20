@@ -13,10 +13,14 @@ export const portalView = { x: 0, y: 0 };
 
 // Step of the experience: "loading" (loader) → "entering" ("Entrer" clicked, the loader fades out,
 // the scene starts arriving) → "intro" (loader gone).
-// form: the address form is open (tap on the mailbox).
+// form: the address form is open (hold on the mailbox).
+// montmartre: the Montmartre polaroid is open (hold on the basilica, in the mirror).
+// couple: the couple's polaroid is open (hold on the couple).
 export const useExperienceStore = create(() => ({
   phase: "loading",
   form: false,
+  montmartre: false,
+  couple: false,
 }));
 
 export function listenDebugMode() {

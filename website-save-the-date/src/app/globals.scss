@@ -27,8 +27,6 @@ body {
 }
 
 img,
-picture,
-video,
 canvas,
 svg {
   display: block;
@@ -36,9 +34,7 @@ svg {
 }
 
 input,
-button,
-textarea,
-select {
+button {
   font: inherit;
 }
 
@@ -49,12 +45,3 @@ button {
   cursor: pointer;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-ul,
-ol {
-  list-style: none;
-}

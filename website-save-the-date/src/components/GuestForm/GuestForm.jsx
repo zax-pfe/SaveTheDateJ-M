@@ -8,7 +8,7 @@ const ERROR = "Une erreur est survenue, merci de réessayer.";
 const EASE_OUT = [0.22, 1, 0.36, 1];
 const SWAP = { duration: 0.5, ease: EASE_OUT };
 
-// The fields, by section. half: two fields side by side (`wide` takes the larger share).
+// The fields, by section. A row of two fields shows them side by side (`wide` takes the larger share).
 const SECTIONS = [
   {
     number: "01",
@@ -143,7 +143,7 @@ export default function GuestForm({ onClose }) {
   );
 }
 
-function Field({ name, label, placeholder, type = "text", autoComplete, inputMode, required = false, wide = false }) {
+function Field({ name, label, placeholder, autoComplete, inputMode, required = false, wide = false }) {
   return (
     <label className={`${styles.field} ${wide ? styles.wide : ""}`}>
       <span className={styles.label}>
@@ -152,7 +152,7 @@ function Field({ name, label, placeholder, type = "text", autoComplete, inputMod
       <input
         className={styles.input}
         name={name}
-        type={type}
+        type="text"
         placeholder={placeholder}
         autoComplete={autoComplete}
         inputMode={inputMode}

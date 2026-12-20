@@ -2,7 +2,7 @@ import { Html } from "@react-three/drei";
 import { useExperienceStore } from "@/stores/store";
 import styles from "./style.module.scss";
 
-// Hint inviting to tap the mailbox: « Ouvrez-moi » handwritten, and a pen arrow curving down to
+// Hint inviting to hold the mailbox: « Ouvrez-moi » handwritten, and a pen arrow curving down to
 // the box. It writes itself in, the arrow draws, stays, fades out, and again (it never moves).
 // HTML over the canvas (drei Html), pinned to a point of the mailbox sprite, so it follows its
 // drift. Shown once the scene is in place. With reduced motion: drawn at once, still.

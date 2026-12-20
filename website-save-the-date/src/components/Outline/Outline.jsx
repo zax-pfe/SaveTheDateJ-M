@@ -10,7 +10,7 @@ export const OUTLINE_PADDING = 0.15;
 
 // Shared by every outlined material, driven by the Leva folder below.
 const outlineUniforms = {
-  uOutlineWidth: { value: 0.03 },
+  uOutlineWidth: { value: 0.01 },
   uOutlineColor: { value: new Color("#ffffff") },
 };
 

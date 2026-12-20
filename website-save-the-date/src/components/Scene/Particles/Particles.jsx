@@ -59,6 +59,12 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
+// Offset of a dot around its home on one axis (-1..1): two slow sines at its own rates.
+function wander(dot, axis, t) {
+  const { rates, phases } = dot;
+  return (Math.sin(t * rates[axis] + phases[axis]) + 0.5 * Math.sin(t * rates[axis + 3] * 1.7 + phases[axis + 3])) / 1.5;
+}
+
 export default function Particles({ folder = "particles", portal = false, defaults = {} }) {
   const points = useRef(null);
   const material = useRef(null);
@@ -136,7 +142,7 @@ export default function Particles({ folder = "particles", portal = false, defaul
   }, [count, width, height, near, far, centerY]);
 
   useFrame(({ clock }, delta) => {
-    if (!material.current) return;
+    if (!material.current || !settings.visible) return;
     // Uniforms through the material: R3F may hold its own copy of the object given to it.
     const u = material.current.uniforms;
     u.uColor.value.set(settings.color);
@@ -167,14 +173,11 @@ export default function Particles({ folder = "particles", portal = false, defaul
         dot.home[0] = (Math.random() - 0.5) * width;
       }
       const t = time * settings.floatSpeed;
-      const { rates, phases } = dot;
-      const wander = (axis) =>
-        (Math.sin(t * rates[axis] + phases[axis]) + 0.5 * Math.sin(t * rates[axis + 3] * 1.7 + phases[axis + 3])) / 1.5;
       position.setXYZ(
         index,
-        dot.home[0] + wander(0) * settings.float,
-        dot.home[1] + wander(1) * settings.float,
-        dot.home[2] + wander(2) * settings.float,
+        dot.home[0] + wander(dot, 0, t) * settings.float,
+        dot.home[1] + wander(dot, 1, t) * settings.float,
+        dot.home[2] + wander(dot, 2, t) * settings.float,
       );
       // Blink: a sine raised to a power, so it stays low and peaks briefly (sharper = rarer flashes).
       const wave = 0.5 + 0.5 * Math.sin(time * settings.blinkSpeed * dot.blinkRate + dot.blinkPhase);

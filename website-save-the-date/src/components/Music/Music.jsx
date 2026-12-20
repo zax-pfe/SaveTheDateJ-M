@@ -130,22 +130,33 @@ export default function Music() {
 // draw(target.current, amplitude, time) every frame (draw is a module function, target a ref).
 // It starts flat, so the visualizer rises as it appears. With prefers-reduced-motion, the time
 // stands still (no oscillation, only the rise and fall).
+// Muted and settled flat, the loop stops; it starts again when the music plays.
 function useAmplitude(target, draw) {
   useEffect(() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let amplitude = 0;
-    let last = performance.now();
-    let frame;
+    let last = 0;
+    let frame = null;
     const tick = (now) => {
       const dt = Math.max(now - last, 0) / 1000;
       last = now;
       const goal = useMusicStore.getState().playing ? 1 : 0;
       amplitude += (goal - amplitude) * (1 - Math.exp(-dt / SETTLE));
+      if (goal === 0 && amplitude < 0.001) amplitude = 0;
       draw(target.current, amplitude, still ? 0 : now / 1000);
+      frame = goal === 0 && amplitude === 0 ? null : requestAnimationFrame(tick);
+    };
+    const start = () => {
+      if (frame !== null) return;
+      last = performance.now();
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    start();
+    const unsubscribe = useMusicStore.subscribe((state) => state.playing && start());
+    return () => {
+      unsubscribe();
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
   }, [target, draw]);
 }
 

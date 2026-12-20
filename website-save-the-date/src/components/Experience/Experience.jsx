@@ -17,7 +17,6 @@ import PostProcessing from "@/components/PostProcessing/PostProcessing";
 
 // Positions live in src/data/scene.json (edited with the gizmos in #debug mode).
 export default function Experience() {
-  // Debug: logs the current view (camera position + the point it looks at), e.g. to pick animation keyframes.
   const get = useThree((state) => state.get);
   const orbit = useDebugStore((state) => state.orbit);
 
@@ -43,6 +42,7 @@ export default function Experience() {
         camera.updateProjectionMatrix();
       },
     },
+    // Logs the current view (camera position + the point it looks at), e.g. to pick keyframes.
     log: button(() => {
       const { camera, controls } = get();
       const round = (vector) => vector.toArray().map((value) => Math.round(value * 1000) / 1000);

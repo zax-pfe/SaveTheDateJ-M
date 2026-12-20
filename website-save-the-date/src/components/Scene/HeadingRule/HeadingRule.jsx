@@ -11,6 +11,8 @@ const ray = new Vector3();
 const left = new Vector3();
 const right = new Vector3();
 const below = new Vector3();
+// The title box is measured every this many frames (measuring reads the page's layout).
+const MEASURE_EVERY = 15;
 
 // Point of the plane z = RULE_Z under the screen point (x, y) of the canvas (CSS px).
 function screenToWorld(x, y, rect, camera, target) {
@@ -21,19 +23,26 @@ function screenToWorld(x, y, rect, camera, target) {
 
 // The rule under the editorial title, as a thin plane behind the mirror. Not placed from
 // scene.json like the other elements (no DebugPivot): every frame it lines up on the invisible
-// #heading-rule box of the HTML title, so it stays exactly under the text on any screen.
+// #heading-rule box of the HTML title (measured a few times a second), so it stays exactly under
+// the text on any screen.
 // Hidden when the title has no rule (other layouts).
 export default function HeadingRule() {
   const mesh = useRef(null);
   const canvas = useThree((state) => state.gl.domElement);
+  // Last measures, boxes: { rect, box } (null: no title rule); frame: frames since.
+  const measure = useRef({ boxes: null, frame: MEASURE_EVERY });
 
   useFrame(({ camera }) => {
-    const anchor = document.getElementById("heading-rule");
-    mesh.current.visible = Boolean(anchor);
-    if (!anchor) return;
+    if (++measure.current.frame >= MEASURE_EVERY) {
+      const anchor = document.getElementById("heading-rule");
+      measure.current.frame = 0;
+      measure.current.boxes = anchor && { rect: canvas.getBoundingClientRect(), box: anchor.getBoundingClientRect() };
+    }
+    const { boxes } = measure.current;
+    mesh.current.visible = Boolean(boxes);
+    if (!boxes) return;
 
-    const rect = canvas.getBoundingClientRect();
-    const box = anchor.getBoundingClientRect();
+    const { rect, box } = boxes;
     const x0 = box.left - rect.left;
     const x1 = box.right - rect.left;
     // Middle of the box's height: the rule's axis.

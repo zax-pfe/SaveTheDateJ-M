@@ -1,0 +1,67 @@
+// The scene behind, blurred under a light paper veil. Over everything (as the form's sheet).
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(253, 251, 242, 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #3b3730;
+  outline: none;
+}
+
+// White frame around the photo, lifted off the page by a soft shadow.
+.polaroid {
+  width: min(78vw, 22rem);
+  padding: 0.65rem;
+  background: #fff;
+  box-shadow:
+    0 2px 6px rgba(59, 55, 48, 0.08),
+    0 18px 40px rgba(59, 55, 48, 0.16);
+}
+
+// The photo, 3:4, filling it (paper color while it loads).
+.photo {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #d6cdb9;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+// "Fermer" between two lines, at the bottom (as the form's buttons).
+.lined {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(8dvh + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+}
+
+.line {
+  width: clamp(3rem, 16vw, 4.5rem);
+  height: 1px;
+  background: currentColor;
+}
+
+.button {
+  padding: 0.7rem 0.2rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
+  text-transform: uppercase;
+
+  &:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+}

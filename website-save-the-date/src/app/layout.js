@@ -8,7 +8,8 @@ const ebGaramond = EB_Garamond({
   variable: "--font-eb-garamond",
 });
 
-// Script font, only for the venue name in the "script" layout of the Heading (debug trial).
+// Script font: the « Ouvrez-moi » hint (Scene/MailboxArrow) and the venue name in the "script"
+// layout of the Heading (debug trial).
 const pinyonScript = Pinyon_Script({
   subsets: ["latin"],
   weight: "400",

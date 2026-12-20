@@ -15,7 +15,7 @@ import { PORTAL_STENCIL } from "@/data/portal";
 // Where the light comes from (from the top left, in front), relative to the point it aims at.
 const LIGHT = { position: [-3, 2.5, 8], target: [0, 1.5, 0] };
 // opacity: darkness of the shadows; softness: blur (in shadow map texels); color: their tint.
-const SHADOW = { opacity: 0.35, softness: 6, color: "#5b4a33" };
+const SHADOW = { opacity: 0.35, softness: 3, color: "#5b4a33" };
 
 export default function ShadowWall() {
   const { enabled } = useControls("shadows", {
@@ -36,7 +36,8 @@ export default function ShadowWall() {
         position={LIGHT.target.map((value, axis) => value + LIGHT.position[axis])}
         intensity={0}
         castShadow={enabled}
-        shadow-mapSize={[2048, 2048]}
+        // 1024²: enough for these soft shadows (softness is in texels of this map).
+        shadow-mapSize={[1024, 1024]}
         shadow-radius={SHADOW.softness}
         shadow-bias={-0.0005}
         shadow-camera-left={-3}

@@ -81,11 +81,6 @@
 
 .button {
   padding: 0.6em 0.4em;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
 
   &:disabled {
     cursor: default;

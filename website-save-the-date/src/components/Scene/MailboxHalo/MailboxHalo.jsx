@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 
-// Golden halo inviting to tap the mailbox: two thin rings, centered on the box, slowly growing
+// Golden halo inviting to hold the mailbox: two thin rings, centered on the box, slowly growing
 // and fading, one after the other. With reduced motion: one still, faint ring.
 // In the mailbox sprite's space (see Scene/Mailbox): its center is the red box of the image.
 

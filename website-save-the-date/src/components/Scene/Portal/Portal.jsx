@@ -50,11 +50,11 @@ const FOLLOW = 8;
 const RETURN = 3;
 
 // The scene seen through the mirror, far behind it: the painted backdrop (sky, mountains,
-// basilica, train), a ground, the castle, and on the lawn a few tufts of grass and Ronflex. Everything here is masked by the glass (stencil),
-// so none of it shows beside the mirror.
+// basilica, train), a ground, the castle, and on the lawn a few tufts of grass and Ronflex.
+// Everything here is masked by the glass (stencil), so none of it shows beside the mirror.
 // Sliding a finger (or scrolling) turns this view a little and slides its layers (parallax);
-// the couple and the mailbox stay still, the mirror tilts (Scene/Mirror). Off with reduced motion. The drag starts on the canvas only (not on the
-// debug panel).
+// the couple and the mailbox drift the other way, the mirror tilts (Scene/Mirror). Off with
+// reduced motion. The drag starts on the canvas only (not on the debug panel).
 export default function Portal() {
   const canvas = useThree((state) => state.gl.domElement);
   const pivot = useRef(null);

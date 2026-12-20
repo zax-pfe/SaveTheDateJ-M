@@ -6,15 +6,14 @@ import { useControls } from "leva";
 import MailboxHalo from "@/components/Scene/MailboxHalo/MailboxHalo";
 import MailboxArrow from "@/components/Scene/MailboxArrow/MailboxArrow";
 import { FOREGROUND_DRIFT } from "@/data/portal";
-import { portalView, useExperienceStore } from "@/stores/store";
+import { startHold } from "@/components/HoldGauge/HoldGauge";
+import { portalView } from "@/stores/store";
 
 const scale = new Vector3();
-// A tap moving more than this (px) is a slide of the view, not a tap on the mailbox.
-const TAP_MOVE = 10;
 
-// The mailbox, in the foreground on the right, with a hint inviting to tap it: the tap opens the
-// address form. Hint chosen in the debug panel ("mailbox" folder): the golden waves or the
-// « Ouvrez-moi » arrow.
+// The mailbox, in the foreground on the right, with a hint inviting to open it: a press-and-hold
+// opens the address form (its ring: HoldGauge). Hint chosen in the debug panel ("mailbox" folder):
+// the golden waves or the « Ouvrez-moi » arrow.
 // Slides a little with the portal's view, the other way (parallax), still facing the camera.
 export default function Mailbox() {
   const drift = useRef(null);
@@ -36,15 +35,16 @@ export default function Mailbox() {
     );
   });
 
-  const open = (event) => {
-    if (event.delta > TAP_MOVE) return;
+  // Press: the hold starts (HoldGauge follows the finger and opens the form when full).
+  const hold = (event) => {
+    if (event.button !== 0) return;
     event.stopPropagation();
-    useExperienceStore.setState({ form: true });
+    startHold(event.nativeEvent.clientX, event.nativeEvent.clientY, "form");
   };
   const pointer = (cursor) => () => (document.body.style.cursor = cursor);
 
   return (
-    <group onClick={open} onPointerOver={pointer("pointer")} onPointerOut={pointer("")}>
+    <group onPointerDown={hold} onPointerOver={pointer("pointer")} onPointerOut={pointer("")}>
       <Sprite
         id="mailbox"
         url="/assets/IMG/mailbox.webp"
