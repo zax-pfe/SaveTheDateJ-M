@@ -15,17 +15,18 @@
   overflow: visible;
   // From the top, clockwise.
   transform: rotate(-90deg);
+  // A cream edge around the dark ring: readable over the paper and over the drawings.
+  filter: drop-shadow(0 0 1.5px #fdfbf2) drop-shadow(0 0 3px rgba(253, 251, 242, 0.9));
 }
 
 .track,
 .fill {
   fill: none;
-  stroke-width: 2;
+  stroke-width: 3;
 }
 
 .track {
-  stroke: #fdfbf2;
-  opacity: 0.9;
+  stroke: rgba(59, 55, 48, 0.22);
 }
 
 .fill {

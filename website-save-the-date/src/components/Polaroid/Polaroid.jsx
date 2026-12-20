@@ -68,7 +68,7 @@ function Overlay({ onClose, label, src, alt }) {
         transition={PHOTO}
       >
         <div className={styles.photo}>
-          <Image src={src} alt={alt} fill sizes="(max-width: 28rem) 78vw, 22rem" />
+          <Image src={src} alt={alt} fill sizes="(max-width: 28rem) 78vw, 22rem" draggable={false} />
         </div>
       </motion.div>
 

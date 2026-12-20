@@ -24,6 +24,11 @@ body {
   overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  // Holding is a gesture of the site (mailbox, couple, basilica): a long press anywhere opens no
+  // browser menu or image preview (iOS) and selects no text.
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 img,
@@ -31,6 +36,13 @@ canvas,
 svg {
   display: block;
   max-width: 100%;
+  -webkit-user-drag: none;
+}
+
+// The form's fields stay selectable and editable.
+input {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 input,

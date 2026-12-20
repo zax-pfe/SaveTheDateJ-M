@@ -8,7 +8,7 @@ import styles from "./style.module.scss";
 
 // How long to hold (s) before the page opens, by target (form: the mailbox; default: the others);
 // how fast the ring empties when let go too soon (s).
-const HOLD = { duration: { form: 0.6, default: 0.6 }, release: 0.3 };
+const HOLD = { duration: { form: 0.4, default: 0.4 }, release: 0.3 };
 // A finger moving more than this (px) is a slide of the view: the hold is cancelled.
 const MOVE = 10;
 
@@ -24,11 +24,6 @@ export function startHold(x, y, target) {
 
 function cancelHold() {
   useHoldStore.setState({ active: false });
-}
-
-// Prevents the long-press menu (Android) while holding.
-function preventMenu(event) {
-  event.preventDefault();
 }
 
 // Press-and-hold before a page opens (the form, the polaroids): a thin ring around the
@@ -61,13 +56,11 @@ export default function HoldGauge() {
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", cancelHold);
     window.addEventListener("pointercancel", cancelHold);
-    window.addEventListener("contextmenu", preventMenu);
     return () => {
       controls.stop();
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", cancelHold);
       window.removeEventListener("pointercancel", cancelHold);
-      window.removeEventListener("contextmenu", preventMenu);
     };
   }, [active, progress]);
 

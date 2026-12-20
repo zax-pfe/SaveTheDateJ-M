@@ -13,6 +13,13 @@ import Heading from "@/components/Heading/Heading";
 import { listenDebugMode, useDebugStore, useExperienceStore } from "@/stores/store";
 import styles from "./page.module.scss";
 
+// A long press opens no browser menu (Android; on iOS see globals.scss), except in the form's
+// fields (paste).
+function preventMenu(event) {
+  if (event.target.closest?.("input")) return;
+  event.preventDefault();
+}
+
 const Canvas = dynamic(() => import("@/components/Canvas/Canvas"), {
   ssr: false,
 });
@@ -28,6 +35,10 @@ export default function Home() {
   const closeCouple = () => useExperienceStore.setState({ couple: false });
 
   useEffect(() => listenDebugMode(), []);
+  useEffect(() => {
+    window.addEventListener("contextmenu", preventMenu);
+    return () => window.removeEventListener("contextmenu", preventMenu);
+  }, []);
 
   return (
     <main className={styles.page}>

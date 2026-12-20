@@ -11,6 +11,10 @@
   backdrop-filter: blur(14px);
   color: #3b3730;
   outline: none;
+  // It opens under a finger still pressing (the hold): no iOS menu on the photo, no selection.
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 // White frame around the photo, lifted off the page by a soft shadow.
@@ -32,6 +36,8 @@
 
   img {
     object-fit: cover;
+    // Not a target for a long press (iOS "save the image" menu) nor a drag.
+    pointer-events: none;
   }
 }
 

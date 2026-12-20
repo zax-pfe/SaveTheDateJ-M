@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import gsap from "gsap";
 import { useTexture } from "@react-three/drei";
-import { DoubleSide, EqualStencilFunc, Plane, PlaneGeometry, Vector3 } from "three";
+import { DoubleSide, EqualStencilFunc, Mesh, Plane, PlaneGeometry, Vector3 } from "three";
 import DebugPivot from "@/components/DebugPivot/DebugPivot";
 import { OUTLINE_PADDING, addOutline, createOutlinedPlane } from "@/components/Outline/Outline";
 import { PORTAL_STENCIL } from "@/data/portal";
@@ -11,6 +11,43 @@ import { useExperienceStore } from "@/stores/store";
 // default rise (world units, see arriveRise), duration (s) and ease (soft start and landing).
 // A negative start: at the click, the arrival is already this far in (its slow start skipped).
 const ARRIVAL = { start: -0.4, rise: 0.45, duration: 2, ease: "power4.inOut" };
+// Hits (taps, holds) only count on the drawing, not on the transparent parts of its image nor its
+// outline's room: the image's alpha, read once at this width (px) the first time it is hit.
+const HIT = { sample: 256, alpha: 0.5 };
+const alphas = new WeakMap();
+const hits = [];
+
+// Alpha (0..1) of the image at this uv (outside the image: 0).
+function alphaAt(image, u, v) {
+  if (u < 0 || u > 1 || v < 0 || v > 1) return 0;
+  let alpha = alphas.get(image);
+  if (!alpha) {
+    const width = HIT.sample;
+    const height = Math.max(1, Math.round((HIT.sample * image.height) / image.width));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.drawImage(image, 0, 0, width, height);
+    alpha = { width, height, pixels: context.getImageData(0, 0, width, height).data };
+    alphas.set(image, alpha);
+  }
+  const x = Math.min(alpha.width - 1, Math.floor(u * alpha.width));
+  // The texture is flipped: v = 1 is the top of the image.
+  const y = Math.min(alpha.height - 1, Math.floor((1 - v) * alpha.height));
+  return alpha.pixels[(y * alpha.width + x) * 4 + 3] / 255;
+}
+
+// The mesh's raycast, keeping only the hits on opaque pixels (called by three with the mesh as this).
+function raycastOpaque(raycaster, intersects) {
+  hits.length = 0;
+  Mesh.prototype.raycast.call(this, raycaster, hits);
+  const image = this.material.map?.image;
+  for (const hit of hits) {
+    if (!image || (hit.uv && alphaAt(image, hit.uv.x, hit.uv.y) > HIT.alpha)) intersects.push(hit);
+  }
+}
+
 const worldPosition = new Vector3();
 const worldScale = new Vector3();
 
@@ -97,7 +134,7 @@ export default function Sprite({
       {/* Arrival: rises from below its base (see arriveDelay). */}
       <group ref={arrival}>
         <group ref={innerRef}>
-          <mesh geometry={geometry} position-y={height / 2} castShadow={castShadow}>
+          <mesh geometry={geometry} position-y={height / 2} castShadow={castShadow} raycast={raycastOpaque}>
             {/* alphaTest: transparent pixels write no depth. Keyed by size: the outline reads it at compile. */}
             <meshLambertMaterial
               key={`${width}-${height}-${outline}`}

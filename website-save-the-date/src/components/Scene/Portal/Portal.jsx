@@ -6,6 +6,8 @@ import Sprite from "@/components/Sprite/Sprite";
 import GroundMaterial from "@/components/Scene/Ground/Ground";
 import Particles from "@/components/Scene/Particles/Particles";
 import Backdrop from "@/components/Scene/Backdrop/Backdrop";
+import Castle from "@/components/Scene/Castle/Castle";
+import Clouds from "@/components/Scene/Clouds/Clouds";
 import { CAMERA_VIEWS } from "@/data/camera";
 import { PORTAL_STENCIL } from "@/data/portal";
 import { portalView, useDebugStore } from "@/stores/store";
@@ -24,9 +26,10 @@ const TURN = [0.0125, 0.009];
 // The view turns around the camera's position.
 const EYE = CAMERA_VIEWS.start.position;
 // Parallax, on top of the turn: how far each layer slides (world units) at full drag. The backdrop,
-// the farthest, moves the most, as through a window. The castle and its ground only slide
-// sideways (moving them up would lift the ground off the bottom of the glass).
-const PARALLAX = { backdrop: [0.375, 0.27], castle: [0.15, 0] };
+// the farthest, moves the most, as through a window; the clouds, in front of it, a little less.
+// The castle and its ground only slide sideways (moving them up would lift the ground off the
+// bottom of the glass).
+const PARALLAX = { backdrop: [0.375, 0.27], cloud: [0.3, 0.21], castle: [0.15, 0] };
 // Small things on the lawn: Ronflex near the front with a tuft before him, one tuft midway,
 // and three tufts along the castle's foot (they soften its straight lower edge). They slide with the ground (castle layer).
 // Sizes are world sizes, close for all the tufts: the perspective makes the far ones look
@@ -59,6 +62,7 @@ export default function Portal() {
   const canvas = useThree((state) => state.gl.domElement);
   const pivot = useRef(null);
   const backdrop = useRef(null);
+  const cloud = useRef(null);
   const castle = useRef(null);
   // target: where the input asks the view to be (-1..1 on each axis); current: eased toward it.
   const view = useRef({ target: [0, 0], current: [0, 0], held: false });
@@ -120,6 +124,7 @@ export default function Portal() {
     portalView.y = y;
     pivot.current.rotation.set(-y * TURN[1], -x * TURN[0], 0, "YXZ");
     backdrop.current.position.set(x * PARALLAX.backdrop[0], -y * PARALLAX.backdrop[1], 0);
+    cloud.current.position.set(x * PARALLAX.cloud[0], -y * PARALLAX.cloud[1], 0);
     castle.current.position.set(x * PARALLAX.castle[0], -y * PARALLAX.castle[1], 0);
   });
 
@@ -130,6 +135,10 @@ export default function Portal() {
         <group ref={backdrop}>
           {/* Painted backdrop (a video), the farthest. Its white bottom is hidden by the ground. */}
           <Backdrop />
+        </group>
+
+        <group ref={cloud}>
+          <Clouds />
         </group>
 
         <group ref={castle}>
@@ -146,10 +155,11 @@ export default function Portal() {
             </mesh>
           </DebugPivot>
 
-          <Sprite id="castle" url="/assets/IMG/chateau-v2.webp" height={1.45} portal />
+          {/* The castle, a video drawing itself (before the backdrop's). */}
+          <Castle />
 
           {LAWN.map(({ id, url, height }) => (
-            <Sprite key={id} id={id} url={url} height={height} portal />
+            <Sprite key={id} id={id} url={url} height={height} outline={false} portal />
           ))}
         </group>
 
