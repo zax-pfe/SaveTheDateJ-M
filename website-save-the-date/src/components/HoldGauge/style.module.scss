@@ -3,9 +3,9 @@
 .gauge {
   position: fixed;
   z-index: 10;
-  width: 72px;
-  height: 72px;
-  margin: -36px 0 0 -36px;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
   pointer-events: none;
 }
 
@@ -20,7 +20,7 @@
 .track,
 .fill {
   fill: none;
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 
 .track {

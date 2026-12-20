@@ -6,9 +6,9 @@ import { animate, motion, useMotionValue } from "motion/react";
 import { useExperienceStore } from "@/stores/store";
 import styles from "./style.module.scss";
 
-// How long to hold (s) before the page opens, by target (the mailbox's form is quicker);
+// How long to hold (s) before the page opens, by target (form: the mailbox; default: the others);
 // how fast the ring empties when let go too soon (s).
-const HOLD = { duration: { form: 0.6, default: 1.1 }, release: 0.3 };
+const HOLD = { duration: { form: 0.6, default: 0.6 }, release: 0.3 };
 // A finger moving more than this (px) is a slide of the view: the hold is cancelled.
 const MOVE = 10;
 
@@ -77,14 +77,15 @@ export default function HoldGauge() {
     <motion.div
       className={styles.gauge}
       style={{ left: point.x, top: point.y }}
-      initial={{ opacity: 0, scale: 0.85 }}
+      // Shown at once on press (no fade); fades out when let go.
+      initial={false}
       animate={active ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.92 }}
-      transition={{ duration: active ? 0.25 : HOLD.release, ease: "easeOut" }}
+      transition={active ? { duration: 0 } : { duration: HOLD.release, ease: "easeOut" }}
       aria-hidden="true"
     >
-      <svg className={styles.svg} viewBox="0 0 72 72" width="72" height="72">
-        <circle className={styles.track} cx="36" cy="36" r="34" />
-        <motion.circle className={styles.fill} cx="36" cy="36" r="34" style={{ pathLength: progress }} />
+      <svg className={styles.svg} viewBox="0 0 96 96" width="96" height="96">
+        <circle className={styles.track} cx="48" cy="48" r="46" />
+        <motion.circle className={styles.fill} cx="48" cy="48" r="46" style={{ pathLength: progress }} />
       </svg>
     </motion.div>
   );
