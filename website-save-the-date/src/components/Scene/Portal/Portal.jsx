@@ -3,6 +3,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { EqualStencilFunc, MathUtils } from "three";
 import DebugPivot from "@/components/DebugPivot/DebugPivot";
 import Sprite from "@/components/Sprite/Sprite";
+import GroundMaterial from "@/components/Scene/Ground/Ground";
+import Particles from "@/components/Scene/Particles/Particles";
 import { CAMERA_VIEWS } from "@/data/camera";
 import { PORTAL_STENCIL } from "@/data/portal";
 import { portalView, useDebugStore } from "@/stores/store";
@@ -24,6 +26,21 @@ const EYE = CAMERA_VIEWS.start.position;
 // the farthest, moves the most, as through a window. The castle and its ground only slide
 // sideways (moving them up would lift the ground off the bottom of the glass).
 const PARALLAX = { backdrop: [0.25, 0.18], castle: [0.1, 0] };
+// Small things on the lawn: Ronflex near the front with a tuft before him, one tuft midway,
+// and three tufts along the castle's foot (they soften its straight lower edge). They slide with the ground (castle layer).
+// Sizes are world sizes, close for all the tufts: the perspective makes the far ones look
+// smaller and the near ones bigger. Places: scene.json.
+const LAWN = [
+  { id: "ronflex", url: "/assets/IMG/ronflex.webp", height: 0.48 },
+  { id: "grass-1", url: "/assets/IMG/grass/grass_1.webp", height: 0.3 },
+  { id: "grass-2", url: "/assets/IMG/grass/grass_2.webp", height: 0.25 },
+  { id: "grass-3", url: "/assets/IMG/grass/grass_3.webp", height: 0.27 },
+  { id: "grass-4", url: "/assets/IMG/grass/grass_1.webp", height: 0.27 },
+  { id: "grass-5", url: "/assets/IMG/grass/grass_3.webp", height: 0.23 },
+];
+// The golden dust also floats in the mirror's scene: a box from just behind the glass to beyond
+// the castle, bigger dots as they are farther (debug panel, "portal particles" folder).
+const PORTAL_PARTICLES = { count: 40, size: 0.36, width: 7, height: 5, near: -0.8, far: -9 };
 // Drag distance (share of the screen) for a full slide; wheel distance (px) for a full slide.
 const DRAG_RANGE = 0.5;
 const WHEEL_RANGE = 600;
@@ -32,7 +49,7 @@ const FOLLOW = 8;
 const RETURN = 3;
 
 // The scene seen through the mirror, far behind it: the painted backdrop (sky, mountains,
-// basilica, train), a ground, the castle. Everything here is masked by the glass (stencil),
+// basilica, train), a ground, the castle, and on the lawn a few tufts of grass and Ronflex. Everything here is masked by the glass (stencil),
 // so none of it shows beside the mirror.
 // Sliding a finger (or scrolling) turns this view a little and slides its layers (parallax);
 // the couple and the mailbox stay still, the mirror tilts (Scene/Mirror). Off with reduced motion. The drag starts on the canvas only (not on the
@@ -120,7 +137,7 @@ export default function Portal() {
           <DebugPivot id="portal-ground">
             <mesh rotation-x={-Math.PI / 2} position-z={-GROUND.depth / 2}>
               <planeGeometry args={[GROUND.width, GROUND.depth]} />
-              <meshBasicMaterial color={GROUND.color} {...STENCIL} />
+              <GroundMaterial {...STENCIL} />
             </mesh>
             <mesh position-y={-GROUND.skirt / 2}>
               <planeGeometry args={[GROUND.width, GROUND.skirt]} />
@@ -129,7 +146,13 @@ export default function Portal() {
           </DebugPivot>
 
           <Sprite id="castle" url="/assets/IMG/castle.webp" height={1.45} portal />
+
+          {LAWN.map(({ id, url, height }) => (
+            <Sprite key={id} id={id} url={url} height={height} portal />
+          ))}
         </group>
+
+        <Particles folder="portal particles" portal defaults={PORTAL_PARTICLES} />
       </group>
     </group>
   );

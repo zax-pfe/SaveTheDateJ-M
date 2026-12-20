@@ -29,7 +29,7 @@ export default function Mirror() {
 
   return (
     // The frame image has its own outline: no shader outline (it would add a ring inside the glass).
-    <Sprite id="mirror" url="/assets/IMG/mirror_frame.webp" height={HEIGHT} castShadow outline={false} innerRef={tilt}>
+    <Sprite id="mirror" url="/assets/IMG/mirror_frame.webp" height={HEIGHT} castShadow outline={false} innerRef={tilt} arriveDelay={0} arriveRise={0.35}>
       {/* renderOrder -1: the stencil is written before anything of the portal is drawn.
           No color, no depth: only the stencil, so the portal scene behind is not hidden. */}
       {/* It also casts the glass's shadow: the mirror's whole shape on the background. */}

@@ -1,0 +1,96 @@
+// Sound toggle, bottom center of the scene.
+.toggle {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(4dvh + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 0;
+  background: none;
+  color: #3b3730;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+// Thin bars, scaled every frame by Music.jsx (Bars).
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 22px;
+
+  i {
+    display: block;
+    width: 1px;
+    height: 100%;
+    background: currentColor;
+    transform-origin: bottom;
+    transform: scaleY(0.06);
+  }
+}
+
+.small {
+  height: 16px;
+  gap: 3px;
+}
+
+// Both words share one grid cell; the overflow hides the one that is out.
+.swap {
+  display: grid;
+  overflow: hidden;
+  padding: 0.15em 0.3em 0.2em;
+  margin: -0.15em -0.3em -0.2em;
+
+  > span {
+    grid-area: 1 / 1;
+    text-align: center;
+  }
+}
+
+.word {
+  font-size: 17px;
+  font-style: italic;
+}
+
+// Circle echoing the monogram.
+.medallion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 0.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.label {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
+  text-transform: uppercase;
+}
+

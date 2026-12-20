@@ -1,40 +1,73 @@
 import { useEffect, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { useExperienceStore } from "@/stores/store";
+import { playMusic } from "@/components/Music/Music";
 import styles from "./style.module.scss";
 
 const LINES = [
-  { text: "Save the date", className: styles.kicker },
-  { text: "Mariage", className: `${styles.kicker} ${styles.venueKicker}` },
-  { text: "Marie et Jean", className: styles.venue },
+  { text: "Mariage", className: styles.kicker },
+  { text: "Marie et Jean", className: styles.names },
+  { text: "Save the date", className: `${styles.kicker} ${styles.saveTheDate}` },
   { text: "03 · 06 · 2028", className: styles.date },
 ];
 
-// Fake loader timing (s): total duration, and when the lines start leaving.
-const DURATION = 3.6;
-const LEAVE_AT = 2.8;
 // Split lines: each line rises from behind a mask. Start of the first line, delay between lines.
 const IN = { start: 0.1, stagger: 0.12, duration: 1 };
 const OUT = { stagger: 0.04, duration: 0.6 };
-// The progress line at the bottom fills up until the lines leave.
-const PROGRESS_DURATION = LEAVE_AT - 0.2;
+// Fake loading: the two lines beside "Entrer" grow from the word outward (s).
+const LOADING = { start: 0.2, duration: 1.1 };
+// Then "Entrer" rises and can be clicked.
+const READY_AT = LOADING.start + LOADING.duration;
+// Once ready, the lines slowly draw back toward the word and stretch again.
+const BREATHE = { scale: 0.55, duration: 2.8, pause: 0.4 };
+// After the click: the loader fades out, then the scene starts (s).
+const FADE = { delay: 0.7, duration: 0.5 };
 const EASE_OUT = [0.22, 1, 0.36, 1];
 const EASE_IN = [0.64, 0, 0.78, 0];
 const EASE_IN_OUT = [0.65, 0, 0.35, 1];
 
-// The lines rise one after the other while the progress line fills, then the lines leave
-// upward, the progress line empties to the right, and the loader fades out onto the scene.
+// The lines of the title rise one after the other while the two lines at the bottom grow (fake
+// loading); then "Entrer" appears. On its click, everything leaves upward, the bottom lines draw
+// back into the word, and the loader fades out onto the scene.
+// The click starts the music (browsers block sound before a user gesture).
 export default function Loader() {
-  const [leaving, setLeaving] = useState(false);
+  // "loading" → "ready" (Entrer clickable) → "leaving" (after the click).
+  const [step, setStep] = useState("loading");
+  const leaving = step === "leaving";
 
   useEffect(() => {
-    const leave = setTimeout(() => setLeaving(true), LEAVE_AT * 1000);
-    const done = setTimeout(() => useExperienceStore.setState({ phase: "intro" }), DURATION * 1000);
-    return () => {
-      clearTimeout(leave);
-      clearTimeout(done);
-    };
+    const ready = setTimeout(() => setStep("ready"), READY_AT * 1000);
+    return () => clearTimeout(ready);
   }, []);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const done = setTimeout(
+      () => useExperienceStore.setState({ phase: "intro" }),
+      (FADE.delay + FADE.duration) * 1000,
+    );
+    return () => clearTimeout(done);
+  }, [leaving]);
+
+  const enter = () => {
+    // In the click itself: browsers only allow sound after a user gesture. Loops forever.
+    playMusic();
+    setStep("leaving");
+    // The scene starts arriving behind the fading loader.
+    useExperienceStore.setState({ phase: "entering" });
+  };
+
+  // The bottom lines: grow (loading), breathe (ready), draw back (leaving).
+  const lineAnimation = {
+    loading: { scaleX: 1 },
+    ready: { scaleX: [1, BREATHE.scale, 1] },
+    leaving: { scaleX: 0 },
+  }[step];
+  const lineTransition = {
+    loading: { duration: LOADING.duration, ease: EASE_IN_OUT, delay: LOADING.start },
+    ready: { duration: BREATHE.duration, ease: EASE_IN_OUT, repeat: Infinity, repeatDelay: BREATHE.pause },
+    leaving: { duration: OUT.duration, ease: EASE_IN },
+  }[step];
 
   return (
     // reducedMotion="user": with prefers-reduced-motion, nothing moves (the fade stays).
@@ -42,7 +75,7 @@ export default function Loader() {
       <motion.div
         className={styles.loader}
         animate={{ opacity: leaving ? 0 : 1 }}
-        transition={{ duration: 0.3, delay: leaving ? 0.5 : 0 }}
+        transition={{ duration: FADE.duration, delay: leaving ? FADE.delay : 0 }}
       >
         <div className={styles.title}>
           {LINES.map(({ text, className }, index) => (
@@ -63,16 +96,35 @@ export default function Loader() {
           ))}
         </div>
 
-        <motion.span
-          className={styles.progress}
-          initial={{ scaleX: 0 }}
-          animate={leaving ? { scaleX: 0, originX: 1 } : { scaleX: 1, originX: 0 }}
-          transition={
-            leaving
-              ? { duration: OUT.duration, ease: EASE_IN }
-              : { duration: PROGRESS_DURATION, ease: EASE_IN_OUT }
-          }
-        />
+        <div className={styles.enter}>
+          {/* Each line grows from the word outward, and draws back into it. */}
+          <motion.span
+            className={styles.line}
+            style={{ originX: 1 }}
+            initial={{ scaleX: 0 }}
+            animate={lineAnimation}
+            transition={lineTransition}
+          />
+          <button type="button" className={styles.button} onClick={enter} disabled={step !== "ready"}>
+            <span className={styles.mask}>
+              <motion.span
+                className={styles.buttonText}
+                initial={{ y: "110%" }}
+                animate={{ y: step === "loading" ? "110%" : leaving ? "-110%" : "0%" }}
+                transition={leaving ? { duration: OUT.duration, ease: EASE_IN } : { duration: IN.duration, ease: EASE_OUT }}
+              >
+                Entrer
+              </motion.span>
+            </span>
+          </button>
+          <motion.span
+            className={styles.line}
+            style={{ originX: 0 }}
+            initial={{ scaleX: 0 }}
+            animate={lineAnimation}
+            transition={lineTransition}
+          />
+        </div>
       </motion.div>
     </MotionConfig>
   );

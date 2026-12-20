@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { Leva } from "leva";
 import Modal from "@/components/Modal/Modal";
 import Loader from "@/components/Loader/Loader";
+import Music from "@/components/Music/Music";
 import Heading from "@/components/Heading/Heading";
 import { listenDebugMode, useDebugStore, useExperienceStore } from "@/stores/store";
 import styles from "./page.module.scss";
@@ -24,7 +25,8 @@ export default function Home() {
       <Canvas />
       <Heading />
       <Modal />
-      {phase === "loading" && <Loader />}
+      <Music />
+      {phase !== "intro" && <Loader />}
       {/* Debug panel, only visible with #debug in the URL. */}
       <Leva hidden={!debug} />
     </main>

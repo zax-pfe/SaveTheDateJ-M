@@ -28,7 +28,7 @@
 }
 
 .kicker,
-.venue,
+.names,
 .date {
   display: block;
 }
@@ -42,15 +42,15 @@
   text-transform: uppercase;
 }
 
-// "Château de", set apart from "Save the date".
-.venueKicker {
-  margin-top: 1.6em;
-}
-
-.venue {
+.names {
   margin-top: 0.15em;
   font-size: clamp(2rem, min(11vw, 5.5dvh), 3.5rem);
   font-style: italic;
+}
+
+// "Save the date", under the names.
+.saveTheDate {
+  margin-top: 1.3em;
 }
 
 .date {
@@ -61,12 +61,47 @@
   font-variant-numeric: oldstyle-nums;
 }
 
-// Progress line at the bottom, scaled from 0 to its full width by Loader.jsx.
-.progress {
+// "Entrer" at the bottom, between two lines (scaled by Loader.jsx).
+.enter {
   position: absolute;
   bottom: calc(9dvh + env(safe-area-inset-bottom));
-  left: 20%;
-  right: 20%;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.line {
+  width: clamp(3rem, 14vw, 4.5rem);
   height: 1px;
   background: currentColor;
+}
+
+.button {
+  padding: 0.6em 0.4em;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+// Same small spaced capitals as the kickers.
+.buttonText {
+  display: block;
+  font-size: clamp(0.8rem, 3.4vw, 1rem);
+  letter-spacing: 0.38em;
+  margin-right: -0.38em;
+  text-transform: uppercase;
 }

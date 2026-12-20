@@ -1,9 +1,18 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import gsap from "gsap";
 import { useTexture } from "@react-three/drei";
-import { DoubleSide, EqualStencilFunc, PlaneGeometry } from "three";
+import { DoubleSide, EqualStencilFunc, Plane, PlaneGeometry, Vector3 } from "three";
 import DebugPivot from "@/components/DebugPivot/DebugPivot";
-import { addOutline, createOutlinedPlane } from "@/components/Outline/Outline";
+import { OUTLINE_PADDING, addOutline, createOutlinedPlane } from "@/components/Outline/Outline";
 import { PORTAL_STENCIL } from "@/data/portal";
+import { useExperienceStore } from "@/stores/store";
+
+// Arrival (see arriveDelay): start after the click on "Entrer" (s; already moving when the loader fades),
+// default rise (world units, see arriveRise), duration (s) and ease (soft start and landing).
+// A negative start: at the click, the arrival is already this far in (its slow start skipped).
+const ARRIVAL = { start: -0.4, rise: 0.45, duration: 2, ease: "power4.inOut" };
+const worldPosition = new Vector3();
+const worldScale = new Vector3();
 
 // An image on a plane, `height` tall with the image's ratio, standing on its origin, with a white outline.
 // Placed with the transform saved under `id` in src/data/scene.json.
@@ -11,6 +20,10 @@ import { PORTAL_STENCIL } from "@/data/portal";
 // castShadow: casts a shadow on the background (Scene/ShadowWall), cut out by the image's alpha.
 // portal: drawn only through the mirror's glass (see src/data/portal.js).
 // children: rendered in the same pivot, so they move with the image.
+// arriveDelay: if set, the image arrives when "Entrer" is clicked (phase "entering"), after this delay (s):
+// it rises from behind its base, as through a mask (like the loader's lines): a clipping plane at its
+// base hides what is below, its shadow and children included. Not with reduced motion.
+// arriveRise: how far below its place it starts (world units).
 // innerRef: a group inside the pivot holding the image and its children, to animate them
 // (rotation around the image's bottom center) without touching the saved transform.
 export default function Sprite({
@@ -22,7 +35,11 @@ export default function Sprite({
   portal = false,
   children,
   innerRef,
+  arriveDelay,
+  arriveRise = ARRIVAL.rise,
 }) {
+  const arrival = useRef(null);
+  const started = useExperienceStore((state) => state.phase !== "loading");
   const texture = useTexture(url);
   const width = height * (texture.image.width / texture.image.height);
 
@@ -32,25 +49,68 @@ export default function Sprite({
   );
   useEffect(() => () => geometry.dispose(), [geometry]);
 
+  useEffect(() => {
+    if (arriveDelay === undefined) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const group = arrival.current;
+
+    // The mask: a horizontal plane at the base, in world space (just under the outline's padding).
+    // Points below it are clipped.
+    group.parent.getWorldPosition(worldPosition);
+    group.parent.getWorldScale(worldScale);
+    const base = worldPosition.y - OUTLINE_PADDING * worldScale.y;
+    const mask = new Plane(new Vector3(0, 1, 0), -base);
+    group.traverse((object) => {
+      if (object.material) object.material.clippingPlanes = [mask];
+    });
+    const unmask = () => {
+      group.traverse((object) => {
+        if (object.material) object.material.clippingPlanes = null;
+      });
+    };
+
+    // Waiting for the scene: a little below its base (its bottom hidden by the mask).
+    group.position.y = -arriveRise / worldScale.y;
+    if (!started) return unmask;
+
+    const delay = ARRIVAL.start + arriveDelay;
+    const tween = gsap.to(group.position, {
+      y: 0,
+      duration: ARRIVAL.duration,
+      ease: ARRIVAL.ease,
+      delay: Math.max(delay, 0),
+      onComplete: unmask,
+    });
+    // Started before the click: jump ahead.
+    if (delay < 0) tween.seek(-delay);
+    return () => {
+      tween.kill();
+      unmask();
+    };
+  }, [arriveDelay, arriveRise, started]);
+
   const addShaderOutline = outline ? (shader) => addOutline(shader, width, height) : undefined;
   const stencil = portal ? { stencilWrite: true, stencilRef: PORTAL_STENCIL, stencilFunc: EqualStencilFunc } : {};
 
   return (
     <DebugPivot id={id}>
-      <group ref={innerRef}>
-        <mesh geometry={geometry} position-y={height / 2} castShadow={castShadow}>
-          {/* alphaTest: transparent pixels write no depth. Keyed by size: the outline reads it at compile. */}
-          <meshLambertMaterial
-            key={`${width}-${height}-${outline}`}
-            map={texture}
-            transparent
-            alphaTest={0.1}
-            side={DoubleSide}
-            onBeforeCompile={addShaderOutline}
-            {...stencil}
-          />
-        </mesh>
-        {children}
+      {/* Arrival: rises from below its base (see arriveDelay). */}
+      <group ref={arrival}>
+        <group ref={innerRef}>
+          <mesh geometry={geometry} position-y={height / 2} castShadow={castShadow}>
+            {/* alphaTest: transparent pixels write no depth. Keyed by size: the outline reads it at compile. */}
+            <meshLambertMaterial
+              key={`${width}-${height}-${outline}`}
+              map={texture}
+              transparent
+              alphaTest={0.1}
+              side={DoubleSide}
+              onBeforeCompile={addShaderOutline}
+              {...stencil}
+            />
+          </mesh>
+          {children}
+        </group>
       </group>
     </DebugPivot>
   );

@@ -12,6 +12,7 @@ import MarieJean from "@/components/Scene/MarieJean/MarieJean";
 import Mailbox from "@/components/Scene/Mailbox/Mailbox";
 import HeadingRule from "@/components/Scene/HeadingRule/HeadingRule";
 import Portal from "@/components/Scene/Portal/Portal";
+import Particles from "@/components/Scene/Particles/Particles";
 import PostProcessing from "@/components/PostProcessing/PostProcessing";
 
 // Positions live in src/data/scene.json (edited with the gizmos in #debug mode).
@@ -67,6 +68,7 @@ export default function Experience() {
       <Mirror />
       <MarieJean />
       <Mailbox />
+      <Particles />
 
       <PostProcessing />
     </>

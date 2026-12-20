@@ -1,9 +1,15 @@
 {
   "mirror": {"position":[0,0.36,-0.5],"rotation":[0,0,0],"scale":[1.27,1.27,1.27]},
-  "marieJean": {"position":[-0.627,0.167,-0.428],"rotation":[0,0,0],"scale":[2.02,2.02,2.02]},
+  "marieJean": {"position":[-0.627,0.167,-0.356],"rotation":[0,0,0],"scale":[2.02,2.02,2.02]},
   "mailbox": {"position":[0.718,0.3,-0.267],"rotation":[0,0,0],"scale":[2.6,2.6,2.6]},
-  "portal-background": {"position":[0,-3.124,-13.5],"rotation":[0,0,0],"scale":[1.25,1.25,1.25]},
+  "portal-background": {"position":[-0.005,-2.498,-13.496],"rotation":[-0.001,0,0],"scale":[1.15,1.15,1.15]},
   "portal-ground": {"position":[0,0.6,-0.55],"rotation":[0,0,0],"scale":[0.69,0.69,0.69]},
   "shadow-wall": {"position":[0,0,-0.9],"rotation":[0,0,0],"scale":[1,1,1]},
-  "castle": {"position":[0.348,0.587,-6.002],"rotation":[0,0.006,0],"scale":[1.44,1.44,1.44]}
+  "castle": {"position":[1.473,0.589,-6.014],"rotation":[0,0.009,0],"scale":[2.3,2.3,2.3]},
+  "ronflex": {"position":[0.24,0.6,-1.6],"rotation":[0,0,0],"scale":[1,1,1]},
+  "grass-1": {"position":[-0.047,0.737,-5.014],"rotation":[-0.001,0,0],"scale":[1,1,1]},
+  "grass-2": {"position":[0.185,1.05,-5.8],"rotation":[0,0,0],"scale":[0.51,0.51,0.51]},
+  "grass-3": {"position":[1.308,1.05,-5.8],"rotation":[0,0,0],"scale":[0.51,0.51,0.51]},
+  "grass-4": {"position":[-0.06,0.6,-1.35],"rotation":[0,0.001,0],"scale":[1.64,1.64,1.64]},
+  "grass-5": {"position":[0.522,1.05,-5.593],"rotation":[0,-0.001,0],"scale":[0.63,0.63,0.63]}
 }
