@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Marie et Jean//Save the Date//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:mariage-marie-jean-20280603@savethedate
+DTSTAMP:20261221T000000Z
+DTSTART;VALUE=DATE:20280603
+DTEND;VALUE=DATE:20280604
+SUMMARY:Mariage de Marie et Jean
+LOCATION:Château de Villersexel\, 63 place de l'Hôtel de Ville\, 70110 Villersexel
+DESCRIPTION:Le faire-part officiel suivra par la poste.
+END:VEVENT
+END:VCALENDAR

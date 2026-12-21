@@ -7,6 +7,28 @@ import styles from "./style.module.scss";
 const ERROR = "Une erreur est survenue, merci de réessayer.";
 const EASE_OUT = [0.22, 1, 0.36, 1];
 const SWAP = { duration: 0.5, ease: EASE_OUT };
+// The calendar button giving way to the calendars.
+const CHOICES = { duration: 0.25, ease: EASE_OUT };
+
+// The wedding, on the thank-you screen and in the guests' calendars (all day: no time yet).
+const WEDDING = {
+  title: "Mariage de Marie et Jean",
+  venue: "Château de Villersexel",
+  street: "63 place de l’Hôtel de Ville",
+  city: "70110 Villersexel",
+};
+const LOCATION = `${WEDDING.venue}, ${WEDDING.street}, ${WEDDING.city}`;
+// Apple and Outlook open the .ics file (public/, same event): the phone or computer asks to add it.
+// Google opens its own event page, prefilled.
+const CALENDARS = [
+  { label: "Apple", href: "/mariage-marie-jean.ics" },
+  {
+    label: "Google",
+    href: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(WEDDING.title)}&dates=20280603/20280604&location=${encodeURIComponent(LOCATION)}`,
+    external: true,
+  },
+  { label: "Outlook", href: "/mariage-marie-jean.ics" },
+];
 
 // The fields, by section. A row of two fields shows them side by side (`wide` takes the larger share).
 const SECTIONS = [
@@ -93,6 +115,27 @@ export default function GuestForm({ onClose }) {
                 <span className={styles.dash} aria-hidden="true" />
               </p>
             </div>
+
+            {/* The date and the place, rising just after the thanks. */}
+            <motion.section
+              className={styles.event}
+              aria-label="Le mariage"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...SWAP, delay: 0.15 }}
+            >
+              <p className={styles.caps}>Le rendez-vous</p>
+              <p className={styles.eventDate}>
+                <time dateTime="2028-06-03">Samedi 3 juin 2028</time>
+              </p>
+              <address className={styles.place}>
+                <span className={styles.venue}>{WEDDING.venue}</span>
+                <span>{WEDDING.street}</span>
+                <span>{WEDDING.city}</span>
+              </address>
+              <AddToCalendar />
+            </motion.section>
+
             <LinedButton onClick={onClose}>Retour</LinedButton>
           </motion.div>
         ) : (
@@ -160,6 +203,53 @@ function Field({ name, label, placeholder, autoComplete, inputMode, required = f
         maxLength={200}
       />
     </label>
+  );
+}
+
+// "Ajouter au calendrier" in a thin frame; once tapped, the same frame holds the calendars to
+// choose from (focus goes to the first one).
+function AddToCalendar() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className={styles.calendar}>
+      <AnimatePresence mode="wait" initial={false}>
+        {open ? (
+          <motion.div
+            key="choices"
+            className={styles.calendarChoices}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={CHOICES}
+          >
+            {CALENDARS.map(({ label, href, external }, index) => (
+              <a
+                key={label}
+                className={styles.calendarChoice}
+                href={href}
+                // The button it replaces had the focus (React's autoFocus skips links).
+                ref={index === 0 ? (link) => link?.focus({ preventScroll: true }) : undefined}
+                {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+              >
+                <span className={styles.caps}>{label}</span>
+              </a>
+            ))}
+          </motion.div>
+        ) : (
+          <motion.button
+            key="button"
+            type="button"
+            className={styles.calendarButton}
+            onClick={() => setOpen(true)}
+            exit={{ opacity: 0 }}
+            transition={CHOICES}
+          >
+            <span className={styles.caps}>Ajouter au calendrier</span>
+            <span className={styles.plus} aria-hidden="true" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 

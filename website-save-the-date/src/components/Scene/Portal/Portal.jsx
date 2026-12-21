@@ -10,7 +10,7 @@ import Castle from "@/components/Scene/Castle/Castle";
 import Clouds from "@/components/Scene/Clouds/Clouds";
 import { CAMERA_VIEWS } from "@/data/camera";
 import { PORTAL_STENCIL } from "@/data/portal";
-import { portalView, useDebugStore } from "@/stores/store";
+import { portalView, useDebugStore, useExperienceStore } from "@/stores/store";
 
 // Stencil test of the portal's plain materials: drawn only inside the mirror's glass.
 const STENCIL = { stencilWrite: true, stencilRef: PORTAL_STENCIL, stencilFunc: EqualStencilFunc };
@@ -51,6 +51,10 @@ const WHEEL_RANGE = 600;
 // How fast the view follows the finger, and comes back to the center once released.
 const FOLLOW = 8;
 const RETURN = 3;
+// On arrival, the view makes one round by itself, as a thumb circling the screen: it shows that
+// the scene follows a sliding finger. Starts `delay` (s) after the loader is gone, lasts
+// `duration` (s); radius: share of a full drag. Stops as soon as the user presses or scrolls.
+const DEMO = { delay: 1.2, duration: 3.5, radius: 0.7 };
 
 // The scene seen through the mirror, far behind it: the painted backdrop (sky, mountains,
 // basilica, train), a ground, the castle, and on the lawn a few tufts of grass and Ronflex.
@@ -65,7 +69,14 @@ export default function Portal() {
   const cloud = useRef(null);
   const castle = useRef(null);
   // target: where the input asks the view to be (-1..1 on each axis); current: eased toward it.
-  const view = useRef({ target: [0, 0], current: [0, 0], held: false });
+  // demo: time (s) into the arrival's round (negative: not started yet), null when none runs.
+  const view = useRef({ target: [0, 0], current: [0, 0], held: false, demo: null });
+  const arrived = useExperienceStore((state) => state.phase === "intro");
+
+  useEffect(() => {
+    if (!arrived || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    view.current.demo = -DEMO.delay;
+  }, [arrived]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -77,6 +88,8 @@ export default function Portal() {
     const onDown = (event) => {
       // Orbit controls on (debug): dragging turns the camera only.
       if (useDebugStore.getState().orbit) return;
+      // The user takes over: the drag starts from where the round left the view.
+      state.demo = null;
       start = { x: event.clientX, y: event.clientY, target: [...state.target] };
       state.held = true;
     };
@@ -93,6 +106,7 @@ export default function Portal() {
     // Scrolling pushes the view the way the content scrolls; it drifts back once the wheel stops.
     const onWheel = (event) => {
       if (useDebugStore.getState().orbit) return;
+      state.demo = null;
       state.target[0] = clamp(state.target[0] - event.deltaX / WHEEL_RANGE);
       state.target[1] = clamp(state.target[1] - event.deltaY / WHEEL_RANGE);
     };
@@ -113,9 +127,25 @@ export default function Portal() {
 
   useFrame((_, delta) => {
     const state = view.current;
+    // The arrival's round: out from the center, once around clockwise (right, down, left, up),
+    // eased in and out, back to the center.
+    let demo = false;
+    if (state.demo !== null) {
+      // At most 0.1 s a frame: a hitch on arrival (loading, compiling) pauses the round, not skips it.
+      state.demo += Math.min(delta, 0.1);
+      const t = state.demo / DEMO.duration;
+      if (t >= 1) state.demo = null;
+      else if (t > 0) {
+        demo = true;
+        const radius = DEMO.radius * MathUtils.smoothstep(t, 0, 0.2) * (1 - MathUtils.smoothstep(t, 0.8, 1));
+        const angle = Math.PI * (1 - Math.cos(Math.PI * t));
+        state.target[0] = Math.cos(angle) * radius;
+        state.target[1] = Math.sin(angle) * radius;
+      }
+    }
     for (let axis = 0; axis < 2; axis++) {
-      // Not held: the target eases back to the center.
-      if (!state.held) state.target[axis] = MathUtils.damp(state.target[axis], 0, RETURN, delta);
+      // Not held (nor in the round): the target eases back to the center.
+      if (!state.held && !demo) state.target[axis] = MathUtils.damp(state.target[axis], 0, RETURN, delta);
       state.current[axis] = MathUtils.damp(state.current[axis], state.target[axis], FOLLOW, delta);
     }
     // Follows the finger: dragging right turns the scene to the right, down turns it down.

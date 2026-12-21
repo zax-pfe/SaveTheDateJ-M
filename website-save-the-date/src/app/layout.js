@@ -18,9 +18,8 @@ const pinyonScript = Pinyon_Script({
 });
 
 const SHARE = {
-  title: "Marie et Jean · Save the Date",
-  description:
-    "Marie et Jean se marient le 3 juin 2028 au château de Villersexel. Laissez-nous votre adresse pour recevoir le faire-part.",
+  title: "Mariage de Marie et Jean",
+  description: "Laissez-nous votre adresse pour recevoir le faire-part.",
 };
 
 // Favicon: app/icon.png. Link preview image: app/opengraph-image.jpg (+ .alt.txt), added by Next.

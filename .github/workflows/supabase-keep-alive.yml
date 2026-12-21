@@ -6,9 +6,9 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    # 15:00 UTC (16:00 in Paris in winter, 17:00 in summer) on days 3, 6, 9… 30 of each month:
+    # 16:00 UTC (17:00 in Paris in winter, 18:00 in summer) on days 3, 6, 9… 30 of each month:
     # every 3 days, 4 days across the end of a month (30 → 3, or 27 → 3 in February).
-    - cron: "0 15 3-30/3 * *"
+    - cron: "0 16 3-30/3 * *"
   workflow_dispatch:
 
 jobs:
