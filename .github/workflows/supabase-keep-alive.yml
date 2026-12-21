@@ -6,8 +6,9 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    # 9:00 UTC on days 1, 4, 7… of each month: never more than 3 days apart.
-    - cron: "0 9 */3 * *"
+    # 15:00 UTC (16:00 in Paris in winter, 17:00 in summer) on days 3, 6, 9… 30 of each month:
+    # every 3 days, 4 days across the end of a month (30 → 3, or 27 → 3 in February).
+    - cron: "0 15 3-30/3 * *"
   workflow_dispatch:
 
 jobs:
@@ -15,14 +16,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # Counts the guests: a real query on the database, that returns no guest data (HEAD request,
-      # the count is in a header, not printed). Fails the run if Supabase does not answer 2xx.
+      # Counts the guests: a real query on the database, that returns no guest data (HEAD request:
+      # headers only, the count is in "Content-Range: 0-24/25"). Logs the count.
+      # Fails the run if Supabase does not answer 2xx.
       - name: Query the database
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
-          curl --fail --silent --show-error --head "$SUPABASE_URL/rest/v1/guests" \
+          headers=$(curl --fail --silent --show-error --head "$SUPABASE_URL/rest/v1/guests" \
             -H "apikey: $SUPABASE_SECRET_KEY" \
-            -H "Prefer: count=exact" \
-            -o /dev/null -w "HTTP %{http_code}\n"
+            -H "Prefer: count=exact")
+          count=$(echo "$headers" | tr -d "\r" | grep -i "^content-range:" | cut -d/ -f2)
+          echo "Guests in the database: $count"
