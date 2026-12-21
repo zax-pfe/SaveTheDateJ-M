@@ -1,0 +1,28 @@
+# Queries the Supabase database every 3 days, so the free project is not paused for inactivity.
+# Can also be run by hand: GitHub > Actions > "Supabase keep-alive" > Run workflow.
+# Needs two repository secrets (Settings > Secrets and variables > Actions), the same values as
+# in website-save-the-date/.env.local: SUPABASE_URL and SUPABASE_SECRET_KEY.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    # 9:00 UTC on days 1, 4, 7… of each month: never more than 3 days apart.
+    - cron: "0 9 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Counts the guests: a real query on the database, that returns no guest data (HEAD request,
+      # the count is in a header, not printed). Fails the run if Supabase does not answer 2xx.
+      - name: Query the database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          curl --fail --silent --show-error --head "$SUPABASE_URL/rest/v1/guests" \
+            -H "apikey: $SUPABASE_SECRET_KEY" \
+            -H "Prefer: count=exact" \
+            -o /dev/null -w "HTTP %{http_code}\n"
