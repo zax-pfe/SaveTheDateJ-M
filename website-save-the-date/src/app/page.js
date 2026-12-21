@@ -51,7 +51,7 @@ export default function Home() {
         open={montmartre}
         onClose={closeMontmartre}
         label="Montmartre"
-        src="/assets/IMG/Modals/montMartre.jpeg"
+        src="/assets/IMG/Modals/Montmartre.jpg"
         alt="Montmartre"
       />
       <Polaroid

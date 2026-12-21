@@ -3,7 +3,6 @@ import { useTexture } from "@react-three/drei";
 import { EqualStencilFunc } from "three";
 import DebugPivot from "@/components/DebugPivot/DebugPivot";
 import Montmartre from "@/components/Scene/Montmartre/Montmartre";
-import { CASTLE_REVEAL } from "@/components/Scene/Castle/Castle";
 import { createRevealVideo, useRevealVideo } from "@/lib/revealVideo";
 import { PORTAL_STENCIL } from "@/data/portal";
 
@@ -16,10 +15,11 @@ const POSTER = "/assets/img-nico/background.jpg";
 const ASPECT = 720 / 1200;
 // Height in world units; the width follows the video.
 const HEIGHT = 10;
-// Starts with the castle's drawing (Scene/Castle). Its ease starts fast and lands softly (an
-// in-out ease would show almost nothing in its first second: the video starts on a white page).
+// delay: seconds after "Entrer" (the castle has its own, Scene/Castle). Its ease starts fast and
+// lands softly (an in-out ease would show almost nothing in its first second: the video starts on
+// a white page).
 const REVEAL = {
-  delay: CASTLE_REVEAL.delay,
+  delay: 1,
   duration: 2.6,
   ease: "power2.out",
 };
