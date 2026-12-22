@@ -11,8 +11,10 @@ export default function LoginForm() {
       <label htmlFor="password" className="caps">
         Mot de passe
       </label>
-      {/* 16px or more: iOS doesn't zoom on focus. */}
+      {/* 16px or more: iOS doesn't zoom on focus. suppressHydrationWarning: password managers
+          (Keeper…) add their own attributes to this field before React hydrates it. */}
       <input
+        suppressHydrationWarning
         id="password"
         name="password"
         type="password"

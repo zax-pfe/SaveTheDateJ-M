@@ -1,4 +1,5 @@
 import { EB_Garamond, Pinyon_Script } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.scss";
 
 const ebGaramond = EB_Garamond({
@@ -40,7 +41,11 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={`${ebGaramond.variable} ${pinyonScript.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Vercel Web Analytics: page views and visitors, without cookies. Inactive in dev. */}
+        <Analytics />
+      </body>
     </html>
   );
 }
