@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* The Save the Date's paper and ink. */
+@theme {
+  --color-paper: #fdfbf2;
+  --color-ink: #3b3730;
+  --color-muted: rgb(59 55 48 / 0.62);
+  --color-faint: rgb(59 55 48 / 0.4);
+  --color-rule: rgb(59 55 48 / 0.18);
+  --color-danger: #8a3a2c;
+}
+
+@theme inline {
+  --font-serif: var(--font-eb-garamond), Garamond, "Times New Roman", serif;
+}
+
+/* Small spaced capitals, as on the Save the Date. */
+@utility caps {
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+}

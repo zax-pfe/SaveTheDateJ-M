@@ -63,6 +63,8 @@ const worldScale = new Vector3();
 // arriveRise: how far below its place it starts (world units).
 // innerRef: a group inside the pivot holding the image and its children, to animate them
 // (rotation around the image's bottom center) without touching the saved transform.
+// onBeforeCompile: an edit of the image's shader, for an image without outline (e.g. the clouds'
+// reveal, Scene/Clouds). A function of its own module: three tells programs apart by its code.
 export default function Sprite({
   id,
   url,
@@ -74,6 +76,7 @@ export default function Sprite({
   innerRef,
   arriveDelay,
   arriveRise = ARRIVAL.rise,
+  onBeforeCompile,
 }) {
   const arrival = useRef(null);
   const started = useExperienceStore((state) => state.phase !== "loading");
@@ -126,7 +129,7 @@ export default function Sprite({
     };
   }, [arriveDelay, arriveRise, started]);
 
-  const addShaderOutline = outline ? (shader) => addOutline(shader, width, height) : undefined;
+  const editShader = outline ? (shader) => addOutline(shader, width, height) : onBeforeCompile;
   const stencil = portal ? { stencilWrite: true, stencilRef: PORTAL_STENCIL, stencilFunc: EqualStencilFunc } : {};
 
   return (
@@ -142,7 +145,7 @@ export default function Sprite({
               transparent
               alphaTest={0.1}
               side={DoubleSide}
-              onBeforeCompile={addShaderOutline}
+              onBeforeCompile={editShader}
               {...stencil}
             />
           </mesh>
